@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Parallel World Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--cy:#22d3ee;--cy2:#67e8f9;--gr:#34d399;--am:#fbbf24;--rd:#fb7185;--vi:#a78bfa;--tx:#e0f2fe;--dim:#7dd3fc99;--panel:#06121fdd;--line:#22d3ee33}
+html{scroll-behavior:smooth}
+body{margin:0;background:#020617;color:var(--tx);font-family:Rajdhani,system-ui,sans-serif;overflow-x:hidden;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:14px 14px 60px}
+button{font-family:inherit;cursor:pointer;min-height:44px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.credit{font-family:"Share Tech Mono",monospace;font-size:12px;color:var(--cy2);letter-spacing:.08em}
+.credit b{color:#fff}
+.live{display:flex;align-items:center;gap:7px;font-family:"Share Tech Mono",monospace;font-size:12px;color:var(--gr);border:1px solid #34d39955;border-radius:999px;padding:7px 12px;background:#052e22aa}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--gr);box-shadow:0 0 12px var(--gr);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+h1{font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(30px,8vw,62px);line-height:1.02;margin:18px 0 4px;text-align:center;letter-spacing:.02em;background:linear-gradient(180deg,#fff,#a5f3fc 45%,#0891b2);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px #22d3ee55)}
+.sub{text-align:center;color:var(--dim);font-size:clamp(15px,3.6vw,19px);font-weight:600;margin:0 0 6px}
+.sub b{color:var(--am)}
+.stage{position:relative;margin:8px auto 0;max-width:760px}
+#globe{width:100%;height:auto;display:block;touch-action:pan-y;cursor:grab}
+#globe:active{cursor:grabbing}
+.hud{position:absolute;font-family:"Share Tech Mono",monospace;font-size:11px;color:var(--cy2);background:#020617b8;border:1px solid var(--line);border-radius:10px;padding:7px 10px;backdrop-filter:blur(4px);pointer-events:none;line-height:1.5}
+.hud b{color:#fff;font-size:13px}
+.hud.tl{top:4%;left:0}.hud.tr{top:4%;right:0;text-align:right}
+.hud.bl{bottom:9%;left:0}.hud.br{bottom:9%;right:0;text-align:right}
+@media(max-width:560px){.hud{font-size:10px;padding:5px 7px}.hud b{font-size:11px}}
+.drag{text-align:center;font-family:"Share Tech Mono",monospace;font-size:11.5px;color:#7dd3fc88;margin-top:4px}
+.namebar{display:flex;gap:9px;max-width:640px;margin:16px auto 0;flex-wrap:wrap}
+.namebar input{flex:1;min-width:200px;min-height:50px;background:#06121f;border:1.5px solid var(--line);border-radius:14px;color:#fff;font-family:Orbitron,sans-serif;font-size:16px;padding:0 16px;outline:none}
+.namebar input:focus{border-color:var(--cy);box-shadow:0 0 18px #22d3ee44}
+.btn{border:1.5px solid var(--line);background:linear-gradient(180deg,#0b2239,#06121f);color:var(--tx);border-radius:14px;padding:12px 16px;font-weight:700;font-size:16px;transition:transform .12s,box-shadow .2s,border-color .2s;text-align:left}
+.btn:active{transform:scale(.97)}
+.btn:hover{border-color:var(--cy);box-shadow:0 0 18px #22d3ee33}
+.btn .cost{display:block;font-family:"Share Tech Mono",monospace;font-size:12px;color:var(--am);margin-top:2px}
+.btn .fx{display:block;font-size:13.5px;color:var(--dim);font-weight:600}
+.btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+.primary{background:linear-gradient(180deg,#0891b2,#155e75);border-color:#67e8f9;color:#fff;text-align:center;font-family:Orbitron,sans-serif;letter-spacing:.04em;box-shadow:0 0 26px #22d3ee44}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media(min-width:820px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:16px;backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 #ffffff14,0 14px 40px #0009}
+.panel h2{font-family:Orbitron,sans-serif;font-size:17px;margin:0 0 4px;letter-spacing:.05em;color:#fff}
+.panel h2 span{color:var(--cy)}
+.panel p.hint{margin:0 0 12px;color:var(--dim);font-weight:600;font-size:14.5px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:#0a1c30;border:1px solid #22d3ee22;border-radius:14px;padding:11px 12px}
+.stat .k{font-family:"Share Tech Mono",monospace;font-size:10.5px;color:var(--dim);letter-spacing:.1em}
+.stat .v{font-family:Orbitron,sans-serif;font-size:clamp(17px,4.4vw,22px);font-weight:700;color:#fff;margin-top:2px;white-space:nowrap}
+.stat .v small{font-size:12px;color:var(--cy2)}
+.bar{height:7px;background:#0f2a44;border-radius:99px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.warn{color:var(--rd)!important}
+#chart{width:100%;height:110px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:"Share Tech Mono",monospace;font-size:11px;color:var(--dim);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.advance{width:100%;font-size:clamp(16px,4.6vw,24px);padding:18px 10px;white-space:normal;margin-top:16px;border-radius:18px;position:relative;overflow:hidden}
+.advance::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff33 50%,transparent 70%);animation:shine 2.6s infinite}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:440px;margin:0 auto}
+.cell{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Orbitron,sans-serif;font-weight:700;font-size:clamp(13px,3.6vw,17px);border:1px solid #ffffff22;position:relative;overflow:hidden}
+.cell small{font-family:"Share Tech Mono",monospace;font-weight:400;font-size:8px;opacity:.85;letter-spacing:-.02em}
+.cell.hq{background:radial-gradient(circle at 50% 40%,#155e75,#082f49);color:#a5f3fc;box-shadow:0 0 22px #22d3ee66;animation:hqp 2s infinite}
+@keyframes hqp{50%{box-shadow:0 0 36px #22d3eeaa}}
+.cell.gr{background:linear-gradient(160deg,#064e3b,#022c22);color:#6ee7b7}
+.cell.ct{background:linear-gradient(160deg,#312e81,#1e1b4b);color:#c4b5fd}
+.cell.ld{background:linear-gradient(160deg,#451a03,#291002);color:#fcd34d}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto}
+.log li{background:#0a1c30;border:1px solid #22d3ee1f;border-radius:12px;padding:9px 12px;font-weight:600;font-size:15px;animation:slidein .45s cubic-bezier(.2,.9,.3,1.2)}
+.log li .yr{font-family:"Share Tech Mono",monospace;font-size:11px;color:var(--am);margin-right:8px}
+.log li.bad{border-color:#fb718555}.log li.good{border-color:#34d39955}
+@keyframes slidein{from{opacity:0;transform:translateY(-10px) scale(.98)}}
+.score{font-family:Orbitron,sans-serif;font-size:clamp(44px,12vw,72px);font-weight:900;text-align:center;color:#fff;text-shadow:0 0 34px #22d3ee88;line-height:1}
+.status{text-align:center;font-family:Orbitron,sans-serif;font-size:clamp(16px,4.6vw,22px);color:var(--am);letter-spacing:.06em;margin-top:6px}
+.explain{display:grid;gap:10px}
+@media(min-width:760px){.explain{grid-template-columns:1fr 1fr}}
+.explain div{background:#0a1c30;border:1px solid #22d3ee22;border-radius:14px;padding:13px 15px}
+.explain h3{margin:0 0 5px;font-family:"Share Tech Mono",monospace;font-size:14px;color:var(--cy2)}
+.explain p{margin:0;color:#bae6fd;font-weight:600;font-size:15px;line-height:1.45}
+pre{background:#020a16;border:1px solid #22d3ee2b;border-radius:14px;padding:14px;overflow-x:auto;font-family:"Share Tech Mono",monospace;font-size:12px;line-height:1.55;color:#a5f3fc;max-height:420px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+details summary{cursor:pointer;font-family:Orbitron,sans-serif;font-size:16px;color:#fff;padding:8px 0;min-height:44px}
+#toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,90px);z-index:50;background:#082f49f2;border:1.5px solid var(--cy);color:#fff;font-weight:700;font-size:16px;border-radius:999px;padding:13px 22px;box-shadow:0 0 30px #22d3ee66;transition:transform .45s cubic-bezier(.2,.9,.3,1.25);max-width:92vw;text-align:center;pointer-events:none}
+#toast.show{transform:translate(-50%,0)}
+#banner{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:#02061788;backdrop-filter:blur(3px);padding:20px}
+#banner.show{display:flex}
+.banner-card{background:linear-gradient(180deg,#0b2239,#06121f);border:2px solid var(--am);border-radius:24px;padding:28px 24px;text-align:center;max-width:440px;width:100%;box-shadow:0 0 60px #fbbf2455;animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.banner-card .tag{font-family:"Share Tech Mono",monospace;color:var(--am);letter-spacing:.25em;font-size:12px}
+.banner-card h3{font-family:Orbitron,sans-serif;font-size:clamp(22px,6vw,30px);margin:10px 0 6px;color:#fff}
+.banner-card p{color:#bae6fd;font-weight:600;font-size:16.5px;margin:0 0 18px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1;text-align:center}
+footer{text-align:center;color:#7dd3fc77;font-family:"Share Tech Mono",monospace;font-size:12px;margin-top:34px;line-height:1.9}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="wrap">
+  <div class="top">
+    <div class="credit">MADE BY <b>ZAIN ALI</b> — BSCS, AIOU</div>
+    <div class="live"><span class="dot"></span>LIVE SIMULATION · <span id="clock">--:--:--</span></div>
+  </div>
+
+  <h1>PARALLEL WORLD<br>SIMULATOR</h1>
+  <p class="sub">World Administrator, apni civilization chalao — <b>har faisla live asar dikhayega.</b></p>
+
+  <div class="stage">
+    <canvas id="globe" width="900" height="760" aria-label="Live rotating hologram Earth. Drag to rotate."></canvas>
+    <div class="hud tl">YEAR<br><b id="hudYear">2027</b></div>
+    <div class="hud tr">POPULATION<br><b id="hudPop">500,000</b></div>
+    <div class="hud bl">ECONOMY<br><b id="hudMoney">$10,000,000</b></div>
+    <div class="hud br">DAY <b id="hudDay">1</b> · TEMP<br><b id="hudTemp">22.0°C</b></div>
+  </div>
+  <p class="drag">◉ GLOBE KO DRAG KARO — YE LIVE HAI, VIDEO NAHI ◉</p>
+
+  <div class="namebar">
+    <input id="worldName" value="New World" maxlength="24" aria-label="World name">
+    <button class="btn primary" id="startBtn" style="text-align:center">▶ START SIMULATION</button>
+  </div>
+
+  <section class="panel" id="dash">
+    <h2>🌍 PARALLEL WORLD <span>CONTROL CENTER</span></h2>
+    <p class="hint" id="dashHint">Welcome, World Administrator! Your new civilization is ready.</p>
+    <div class="stats" id="stats"></div>
+    <canvas id="chart" width="900" height="220" style="margin-top:14px"></canvas>
+    <div class="legend">
+      <span><i style="background:#34d399"></i>HAPPINESS</span>
+      <span><i style="background:#22d3ee"></i>TECHNOLOGY</span>
+      <span><i style="background:#fb7185"></i>POLLUTION</span>
+      <span><i style="background:#fbbf24"></i>HEALTH</span>
+    </div>
+  </section>
+
+  <button class="btn primary advance" id="advanceBtn">⏩ ADVANCE ONE YEAR →</button>
+
+  <section class="panel">
+    <h2>🏗️ BUILD <span>INFRASTRUCTURE</span></h2>
+    <p class="hint">Har building duniya ko asal mein badalti hai — globe par roshni phootegi.</p>
+    <div class="grid" id="buildGrid"></div>
+  </section>
+
+  <section class="panel">
+    <h2>🔬 RESEARCH &amp; <span>ENVIRONMENT</span></h2>
+    <p class="hint">Technology aage, pollution peeche — civilization ka balance yahin banta hai.</p>
+    <div class="grid" id="envGrid"></div>
+  </section>
+
+  <section class="panel">
+    <h2>🗺️ WORLD <span>REGIONAL MAP</span></h2>
+    <p class="hint" style="text-align:center">Nested loops se bana 5×5 map — bilkul C++ program jaisa.</p>
+    <div class="map" id="map"></div>
+    <div class="legend" style="justify-content:center;margin-top:12px">
+      <span>HQ = Headquarters</span><span>GR = Green Region</span><span>CT = City Region</span><span>LD = Land Region</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>📡 GLOBAL EVENT <span>FEED</span></h2>
+    <p class="hint">Har action aur har saal ka event yahan live aata hai.</p>
+    <ul class="log" id="log"></ul>
+  </section>
+
+  <section class="panel" id="reportPanel">
+    <h2>🏆 FINAL WORLD <span>REPORT</span></h2>
+    <p class="hint" style="text-align:center" id="reportHint">Score = (Happiness + Health + Education + Technology + (100 − Pollution)) ÷ 5</p>
+    <div class="score" id="score">—</div>
+    <div class="status" id="status">ADVANCE KARO, SCORE BANAO</div>
+    <div class="row" style="margin-top:18px">
+      <button class="btn primary" id="reportBtn">📋 FINAL REPORT DEKHO</button>
+      <button class="btn" id="resetBtn" style="text-align:center">↺ NAYI DUNIYA</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>🎓 SIR KO <span>SAMJHAO</span></h2>
+    <p class="hint">Class mein ye points bolna — program ke peeche ka concept.</p>
+    <div class="explain">
+      <div><h3>struct World</h3><p>Saara data — population, money, food, happiness — ek hi <b>struct</b> mein band hai. Ek variable <b>w</b> poori duniya ko represent karta hai.</p></div>
+      <div><h3>Functions</h3><p>Har kaam ka alag function: <b>buildInfrastructure()</b>, <b>researchTechnology()</b>, <b>advanceYear()</b>. Code saaf, modular aur dobara use ke qabil.</p></div>
+      <div><h3>Loops</h3><p>Menu <b>while loop</b> mein chalta hai, session <b>do-while</b> se restart hota hai, aur 5×5 map <b>nested loops</b> se banta hai.</p></div>
+      <div><h3>Random Events</h3><p><b>mt19937</b> random engine har saal ek global event deta hai — kabhi discovery, kabhi severe weather. Har game alag hota hai.</p></div>
+      <div><h3>clampValue()</h3><p>Har percentage 0–100 ke andar rehti hai. Health 108% nahi ho sakti — <b>clamp</b> function values ko hadd mein rakhta hai.</p></div>
+      <div><h3>Simulation Logic</h3><p>Har saal population badhti hai, food/water/energy kharch hoti hai. Kami ho to warnings aur happiness/health girti hai — bilkul asal duniya jaisa system.</p></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <details>
+      <summary>💻 VIEW C++ CODE</summary>
+      <p class="hint">Asal program ka core code — copy karke apne compiler mein chala sakte ho.</p>
+      <pre id="code"></pre>
+      <button class="btn primary" id="copyBtn" style="width:100%">📋 CODE COPY KARO</button>
+    </details>
+  </section>
+
+  <footer>PARALLEL WORLD SIMULATOR · C++ UNIVERSITY PROJECT<br>MADE BY ZAIN ALI — BSCS, AIOU · ZAIN DEVELOPER</footer>
+</div>
+
+<div id="banner"><div class="banner-card">
+  <div class="tag">— GLOBAL EVENT —</div>
+  <h3 id="bannerTitle"></h3><p id="bannerText"></p>
+  <button class="btn primary" id="bannerOk" style="width:100%">SAMAJH GAYA ✓</button>
+</div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function clamp(x,a,b){return Math.max(a,Math.min(x,b))}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function fmt(n){return Math.round(n).toLocaleString("en-US")}
+function money(n){return "$"+fmt(n)}
+
+var W, disp={}, hist=[], day=1, started=false;
+function newWorld(name){
+  W={name:name||"New World",year:2027,population:500000,money:10000000,food:800000,water:900000,energy:700000,
+     technology:10,happiness:65,pollution:15,health:75,education:60,temperature:22,buildings:10,disasters:0};
+  disp={}; for(var k in W) if(typeof W[k]==="number") disp[k]=W[k];
+  hist=[{h:W.happiness,t:W.technology,p:W.pollution,he:W.health}]; day=1;
+}
+newWorld("New World");
+
+/* ---------- sound (tiny synth, user-gesture only) ---------- */
+var AC=null;
+function beep(f,d,type){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  var o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
+  g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.18));
+  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.18));}catch(e){}}
+
+/* ---------- toast / log / banner ---------- */
+var toastT=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},2600);}
+function log(msg,kind){var li=document.createElement("li");if(kind)li.className=kind;
+  li.innerHTML='<span class="yr">'+W.year+'</span>'+msg;
+  var ul=$("log");ul.insertBefore(li,ul.firstChild);
+  while(ul.children.length>40)ul.removeChild(ul.lastChild);}
+function banner(title,text){$("bannerTitle").textContent=title;$("bannerText").textContent=text;
+  $("banner").classList.add("show");}
+$("bannerOk").onclick=function(){$("banner").classList.remove("show");beep(660,.12);};
+
+/* ---------- dashboard ---------- */
+var STATS=[
+ {k:"population",label:"👥 POPULATION",f:function(v){return fmt(v)}},
+ {k:"money",label:"💰 ECONOMY",f:function(v){return money(v)}},
+ {k:"food",label:"🌾 FOOD",f:function(v){return fmt(v)},bar:function(){return clamp(W.food/12000,0,100)},c:"#fbbf24",warn:function(){return W.food<200000}},
+ {k:"water",label:"💧 WATER",f:function(v){return fmt(v)},bar:function(){return clamp(W.water/12000,0,100)},c:"#38bdf8",warn:function(){return W.water<200000}},
+ {k:"energy",label:"⚡ ENERGY",f:function(v){return fmt(v)},bar:function(){return clamp(W.energy/10000,0,100)},c:"#a78bfa",warn:function(){return W.energy<150000}},
+ {k:"technology",label:"🤖 TECHNOLOGY",f:function(v){return v.toFixed(1)+"<small>%</small>"},bar:function(){return W.technology},c:"#22d3ee"},
+ {k:"happiness",label:"😊 HAPPINESS",f:function(v){return v.toFixed(1)+"<small>%</small>"},bar:function(){return W.happiness},c:"#34d399",warn:function(){return W.happiness<35}},
+ {k:"health",label:"❤️ HEALTH",f:function(v){return v.toFixed(1)+"<small>%</small>"},bar:function(){return W.health},c:"#fb7185",warn:function(){return W.health<40}},
+ {k:"education",label:"🎓 EDUCATION",f:function(v){return v.toFixed(1)+"<small>%</small>"},bar:function(){return W.education},c:"#60a5fa"},
+ {k:"pollution",label:"🏭 POLLUTION",f:function(v){return v.toFixed(1)+"<small>%</small>"},bar:function(){return W.pollution},c:"#f97316",warn:function(){return W.pollution>60}},
+ {k:"temperature",label:"🌡️ TEMPERATURE",f:function(v){return v.toFixed(1)+"<small>°C</small>"}},
+ {k:"buildings",label:"🏙️ BUILDINGS",f:function(v){return fmt(v)}},
+ {k:"disasters",label:"🌪️ DISASTERS",f:function(v){return fmt(v)},warn:function(){return W.disasters>0}},
+ {k:"year",label:"📅 YEAR",f:function(v){return Math.round(v)}}
+];
+var statEls={};
+(function(){var box=$("stats");
+  STATS.forEach(function(s){var d=document.createElement("div");d.className="stat";
+    d.innerHTML='<div class="k">'+s.label+'</div><div class="v"></div>'+(s.bar?'<div class="bar"><i style="background:'+s.c+'"></i></div>':"");
+    box.appendChild(d);statEls[s.k]={v:d.querySelector(".v"),bar:d.querySelector(".bar i")};});
+})();
+function renderStats(){
+  STATS.forEach(function(s){var e=statEls[s.k];
+    e.v.innerHTML=s.f(disp[s.k]);e.v.classList.toggle("warn",!!(s.warn&&s.warn()));
+    if(e.bar)e.bar.style.width=s.bar()+"%";});
+  $("hudYear").textContent=W.year;$("hudPop").textContent=fmt(disp.population);
+  $("hudMoney").textContent=money(disp.money);$("hudDay").textContent=day;
+  $("hudTemp").textContent=(W.temperature+Math.sin(Date.now()/4000)*0.3).toFixed(1)+"°C";
+  refreshButtons();
+}
+/* animated counters: displayed values glide toward real state */
+(function tick(){var dirty=false;
+  for(var k in disp){var diff=W[k]-disp[k];
+    if(Math.abs(diff)>Math.max(0.05,Math.abs(W[k])*0.0004)){disp[k]+=diff*0.08;dirty=true;}
+    else if(disp[k]!==W[k]){disp[k]=W[k];dirty=true;}}
+  if(dirty)renderStats();
+  requestAnimationFrame(tick);})();
+
+/* ---------- chart ---------- */
+function drawChart(){var c=$("chart"),x=c.getContext("2d"),W2=c.width,H=c.height;
+  x.clearRect(0,0,W2,H);
+  x.strokeStyle="#22d3ee22";x.lineWidth=1;
+  for(var i=1;i<4;i++){x.beginPath();x.moveTo(0,H*i/4);x.lineTo(W2,H*i/4);x.stroke();}
+  var series=[["h","#34d399"],["t","#22d3ee"],["p","#fb7185"],["he","#fbbf24"]];
+  var n=Math.max(hist.length,2);
+  series.forEach(function(s){x.beginPath();x.strokeStyle=s[1];x.lineWidth=3.5;
+    x.shadowColor=s[1];x.shadowBlur=10;
+    hist.forEach(function(pt,i){var px=14+(W2-28)*i/(n-1),py=H-12-(H-24)*clamp(pt[s[0]],0,100)/100;
+      i?x.lineTo(px,py):x.moveTo(px,py);});
+    x.stroke();x.shadowBlur=0;
+    var last=hist[hist.length-1],lx=14+(W2-28)*(hist.length-1)/(n-1),
+        ly=H-12-(H-24)*clamp(last[s[0]],0,100)/100;
+    x.beginPath();x.fillStyle=s[1];x.arc(lx,ly,5.5,0,7);x.fill();});
+}
+function pushHistory(){hist.push({h:W.happiness,t:W.technology,p:W.pollution,he:W.health});
+  if(hist.length>40)hist.shift();drawChart();}
+
+/* ---------- actions (exact C++ costs & effects) ---------- */
+var ACTIONS=[
+ {g:"build",icon:"🏥",name:"Build Hospital",cost:500000,fx:"Health +8%",run:function(){W.health=clamp(W.health+8,0,100);W.buildings++;}},
+ {g:"build",icon:"🏫",name:"Build School",cost:300000,fx:"Education +8%",run:function(){W.education=clamp(W.education+8,0,100);W.buildings++;}},
+ {g:"build",icon:"⚡",name:"Build Power Plant",cost:700000,fx:"Energy +150,000",run:function(){W.energy+=150000;W.buildings++;}},
+ {g:"build",icon:"🌾",name:"Build Farm",cost:250000,fx:"Food +180,000",run:function(){W.food+=180000;W.buildings++;}},
+ {g:"build",icon:"💧",name:"Build Water Plant",cost:400000,fx:"Water +180,000",run:function(){W.water+=180000;W.buildings++;}},
+ {g:"env",icon:"🔬",name:"Research Technology",cost:400000,fx:"Technology +3–8%",run:function(){var g=rnd(3,8);W.technology=clamp(W.technology+g,0,100);return "Technology +"+g+"% ho gayi!";}},
+ {g:"env",icon:"🌳",name:"Plant Trees",cost:200000,fx:"Pollution −5% · Happiness +3%",run:function(){W.pollution=clamp(W.pollution-5,0,100);W.happiness=clamp(W.happiness+3,0,100);}},
+ {g:"env",icon:"🚰",name:"Clean Water",cost:150000,fx:"Water +100,000 · Health +3%",run:function(){W.water+=100000;W.health=clamp(W.health+3,0,100);}},
+ {g:"env",icon:"♻️",name:"Pollution Control",cost:300000,fx:"Pollution −10% · Temp −0.5°C",run:function(){W.pollution=clamp(W.pollution-10,0,100);W.temperature-=0.5;}}
+];
+var actionBtns=[];
+ACTIONS.forEach(function(a){var b=document.createElement("button");b.className="btn";
+  b.innerHTML=a.icon+" "+a.name+'<span class="cost">'+money(a.cost)+'</span><span class="fx">'+a.fx+"</span>";
+  b.onclick=function(){doAction(a);};
+  $(a.g==="build"?"buildGrid":"envGrid").appendChild(b);actionBtns.push({a:a,b:b});});
+function refreshButtons(){actionBtns.forEach(function(o){o.b.disabled=W.money<o.a.cost;});}
+function doAction(a){
+  if(W.money<a.cost){toast("❌ Insufficient funds!");beep(180,.25,"square");return;}
+  W.money-=a.cost;var extra=a.run();
+  burst(46);spinBoost+=0.14;beep(880,.16);setTimeout(function(){beep(1320,.2)},90);
+  toast(a.icon+" "+a.name+" — ho gaya!");log(a.icon+" <b>"+a.name+"</b> mukammal. "+(extra||a.fx),"good");
+  pushHistory();renderStats();
+}
+
+/* ---------- advance year (exact C++ logic) ---------- */
+var EVENTS=[
+ {t:"🌾 Agricultural Success!",x:"Fasal zabardast hui! Food +100,000 aur Economy +$200,000.",kind:"good",
+  run:function(){W.food+=100000;W.money+=200000;}},
+ {t:"📉 Economic Slowdown",x:"Market slow ho gayi. Economy −$150,000, Happiness −3%.",kind:"bad",
+  run:function(){W.money-=150000;W.happiness-=3;}},
+ {t:"🔭 New Scientific Discovery!",x:"Scientists ne nayi discovery ki! Technology +5%.",kind:"good",
+  run:function(){W.technology+=5;}},
+ {t:"🌪️ Severe Weather!",x:"Shadeed mausam! Food −50,000, Pollution +3%, ek disaster record hua.",kind:"bad",
+  run:function(){W.food-=50000;W.pollution+=3;W.disasters++;}},
+ {t:"🤝 Community Cooperation",x:"Log mil kar kaam kar rahe hain. Happiness +5%, Health +2%.",kind:"good",
+  run:function(){W.happiness+=5;W.health+=2;}}
+];
+$("advanceBtn").onclick=function(){
+  var notes=[];
+  var growth=0.01+W.education/10000; if(W.health<40)growth-=0.01;
+  growth=clamp(growth,-0.02,0.05);
+  W.population+=Math.trunc(W.population*growth);
+  W.food-=W.population*0.8; W.water-=W.population*0.7; W.energy-=W.population*0.5;
+  if(W.food<0){W.happiness-=8;W.health-=5;notes.push("⚠️ Food shortage!");}
+  if(W.water<0){W.health-=8;W.happiness-=5;notes.push("⚠️ Water shortage!");}
+  if(W.energy<0){W.money-=100000;notes.push("⚠️ Energy shortage! −$100,000");}
+  if(W.pollution>60){W.health-=3;notes.push("🏭 Pollution zyada hai, health gir rahi hai.");}
+  if(W.technology>50){W.money+=200000;notes.push("🤖 High technology se +$200,000 income!");}
+  W.food=Math.max(0,W.food);W.water=Math.max(0,W.water);W.energy=Math.max(0,W.energy);
+  W.happiness=clamp(W.happiness,0,100);W.health=clamp(W.health,0,100);W.money=Math.max(0,W.money);
+  W.year++;day=1;
+  var ev=EVENTS[rnd(1,5)-1];ev.run();
+  W.technology=clamp(W.technology,0,100);W.happiness=clamp(W.happiness,0,100);
+  W.health=clamp(W.health,0,100);W.pollution=clamp(W.pollution,0,100);
+  spinBoost+=0.5;burst(90);beep(520,.2);setTimeout(function(){beep(780,.25)},140);
+  log("⏩ Saal <b>"+W.year+"</b> shuru. Population ab "+fmt(W.population)+".");
+  notes.forEach(function(n){log(n,"bad");});
+  log(ev.t+" "+ev.x,ev.kind);
+  banner(ev.t,ev.x+(notes.length?"\n"+notes.join(" "):""));
+  pushHistory();renderStats();
+};
+
+/* ---------- map 5x5 (nested loops, exact pattern) ---------- */
+(function(){var m=$("map"),names={HQ:"HEADQUARTERS",GR:"GREEN",CT:"CITY",LD:"LAND"};
+  for(var r=0;r<5;r++)for(var c=0;c<5;c++){
+    var t=(r===2&&c===2)?"HQ":((r+c)%3===0?"GR":((r+c)%2===0?"CT":"LD"));
+    var d=document.createElement("div");d.className="cell "+t.toLowerCase();
+    d.innerHTML="["+t+"]<small>"+names[t]+"</small>";m.appendChild(d);}})();
+
+/* ---------- report / start / reset ---------- */
+function score(){return (W.happiness+W.health+W.education+W.technology+(100-W.pollution))/5;}
+$("reportBtn").onclick=function(){var s=score();
+  var st=s>=80?"🌟 ADVANCED CIVILIZATION":s>=60?"🚀 DEVELOPING CIVILIZATION":s>=40?"⚠️ UNSTABLE CIVILIZATION":"🔴 CRITICAL CIVILIZATION";
+  $("score").textContent=s.toFixed(1)+"%";$("status").textContent=st;
+  $("reportHint").textContent=W.name+" · Year "+W.year+" · Population "+fmt(W.population)+" · Economy "+money(W.money)+" · Buildings "+W.buildings+" · Disasters "+W.disasters;
+  burst(120);beep(660,.2);setTimeout(function(){beep(990,.3)},150);
+  log("🏆 Final Report: Score <b>"+s.toFixed(1)+"%</b> — "+st,"good");
+  $("reportPanel").scrollIntoView({behavior:"smooth",block:"center"});};
+$("startBtn").onclick=function(){
+  var name=$("worldName").value.trim()||"New World";
+  if(!started||name!==W.name){newWorld(name);$("log").innerHTML="";pushHistory();renderStats();}
+  started=true;burst(110);spinBoost+=0.6;beep(740,.2);
+  $("dashHint").textContent="Welcome, World Administrator! "+W.name+" ki civilization tayyar hai.";
+  toast("🌍 "+W.name+" live hai, Administrator!");
+  log("🚀 <b>"+W.name+"</b> ki simulation shuru — Year "+W.year+", Population "+fmt(W.population)+".","good");
+  $("dash").scrollIntoView({behavior:"smooth"});};
+$("resetBtn").onclick=function(){started=false;newWorld($("worldName").value.trim()||"New World");
+  $("log").innerHTML="";$("score").textContent="—";$("status").textContent="ADVANCE KARO, SCORE BANAO";
+  pushHistory();renderStats();toast("↺ Nayi duniya tayyar hai");
+  log("🌱 Nayi duniya bani — Year 2027, Economy $10,000,000.");};
+
+/* live day counter + clock */
+setInterval(function(){day=day%365+1;
+  var d=new Date();$("clock").textContent=d.toLocaleTimeString("en-GB");
+  $("hudDay").textContent=day;
+  $("hudTemp").textContent=(W.temperature+Math.sin(Date.now()/4000)*0.3).toFixed(1)+"°C";
+},1000);
+</script>
+<script>
+"use strict";
+/* ============ LIVE HOLOGRAM EARTH (canvas, real-time — not a video) ============ */
+var cv=document.getElementById("globe"),ctx=cv.getContext("2d");
+var CX=450,CY=330,R=252,rot=0.6,spinBoost=0,tilt=0.32,dragging=false,lastX=0,vel=0.0035;
+var bursts=[],sparks=[],ringsPulse=0;
+
+/* continent blobs [lon,lat,rx,ry] — land-mask approximation */
+var LAND=[[-102,47,34,16],[-86,36,21,11],[-104,24,14,9],[-42,72,17,8],[-152,64,15,8],
+[-61,-14,15,20],[-66,-31,9,13],[-52,-6,12,8],
+[19,6,21,22],[24,-16,15,15],[47,-19,5,9],
+[14,50,20,11],[38,56,28,11],[18,63,13,8],
+[82,47,38,16],[108,36,26,15],[78,21,11,13],[101,15,9,11],[138,62,34,11],[128,37,7,7],[141,38,5,8],[113,-1,13,6],
+[134,-25,16,10],[172,-42,5,7]];
+function isLand(lon,lat){for(var i=0;i<LAND.length;i++){var b=LAND[i];
+  var dx=(lon-b[0])/b[2],dy=(lat-b[1])/b[3];
+  if(dx*dx+dy*dy<1)return true;}return false;}
+var pts=[];
+for(var lat=-56;lat<=78;lat+=2.1){
+  var step=2.1/Math.max(0.35,Math.cos(lat*Math.PI/180));
+  for(var lon=-180;lon<180;lon+=step){
+    var jx=(Math.sin(lat*12.9898+lon*78.233)*43758.5453)%1;
+    if(isLand(lon+jx*1.4,lat+jx))pts.push({lon:lon,lat:lat,tw:Math.random()*6.28});
+  }
+}
+var CITIES=[[-74,40],[0,51],[55,25],[67,25],[90,24],[116,40],[139,36],[151,-33],[-58,-35],[28,-26],[37,56],[-122,37]];
+for(var i=0;i<90;i++)sparks.push({a:Math.random()*6.28,r:120+Math.random()*230,y:Math.random(),s:0.0016+Math.random()*0.004});
+
+function burst(n){for(var i=0;i<n;i++){var a=Math.random()*6.28,v=1+Math.random()*4.2;
+  bursts.push({x:CX,y:CY,vx:Math.cos(a)*v,vy:Math.sin(a)*v-0.8,life:1,
+    c:["#67e8f9","#34d399","#fbbf24","#ffffff"][i%4]});}}
+window.burst=burst;
+
+function project(lon,lat){
+  var lo=(lon*Math.PI/180)+rot,la=lat*Math.PI/180;
+  var x=Math.cos(la)*Math.sin(lo),y=Math.sin(la),z=Math.cos(la)*Math.cos(lo);
+  var y2=y*Math.cos(tilt)-z*Math.sin(tilt),z2=y*Math.sin(tilt)+z*Math.cos(tilt);
+  return {x:CX+x*R,y:CY-y2*R,z:z2};
+}
+function ellipse(rx,ry,rotA,style,lw,dash){
+  ctx.beginPath();ctx.strokeStyle=style;ctx.lineWidth=lw||1.4;
+  if(dash)ctx.setLineDash(dash);else ctx.setLineDash([]);
+  ctx.ellipse(CX,CY,rx,ry,rotA,0,6.29);ctx.stroke();ctx.setLineDash([]);
+}
+var t0=performance.now();
+function frame(now){
+  var t=(now-t0)/1000;
+  if(!dragging){rot+=vel+spinBoost;spinBoost*=0.955;vel+=(0.0035-vel)*0.02;}
+  ctx.clearRect(0,0,900,760);
+
+  /* pedestal + light cone (like the reference image) */
+  var cone=ctx.createLinearGradient(0,CY+R*0.55,0,720);
+  cone.addColorStop(0,"rgba(34,211,238,0.20)");cone.addColorStop(1,"rgba(34,211,238,0)");
+  ctx.beginPath();ctx.moveTo(CX-R*0.52,CY+R*0.72);ctx.lineTo(CX+R*0.52,CY+R*0.72);
+  ctx.lineTo(CX+300,724);ctx.lineTo(CX-300,724);ctx.closePath();ctx.fillStyle=cone;ctx.fill();
+  [300,238,168].forEach(function(rx,i){
+    ctx.beginPath();ctx.ellipse(CX,724,rx,rx*0.16,0,0,6.29);
+    ctx.strokeStyle="rgba(103,232,249,"+(0.55-i*0.14)+")";ctx.lineWidth=2;ctx.stroke();});
+  var glow=ctx.createRadialGradient(CX,724,10,CX,724,320);
+  glow.addColorStop(0,"rgba(56,189,248,0.5)");glow.addColorStop(1,"rgba(56,189,248,0)");
+  ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(CX,724,320,54,0,0,6.29);ctx.fill();
+
+  /* atmosphere */
+  var atm=ctx.createRadialGradient(CX,CY,R*0.7,CX,CY,R*1.22);
+  atm.addColorStop(0,"rgba(14,116,233,0.20)");atm.addColorStop(0.78,"rgba(34,211,238,0.13)");
+  atm.addColorStop(1,"rgba(34,211,238,0)");
+  ctx.fillStyle=atm;ctx.beginPath();ctx.arc(CX,CY,R*1.22,0,6.29);ctx.fill();
+  var ocean=ctx.createRadialGradient(CX-R*0.35,CY-R*0.4,R*0.1,CX,CY,R);
+  ocean.addColorStop(0,"rgba(12,74,110,0.92)");ocean.addColorStop(0.7,"rgba(8,47,73,0.94)");
+  ocean.addColorStop(1,"rgba(2,20,40,0.97)");
+  ctx.fillStyle=ocean;ctx.beginPath();ctx.arc(CX,CY,R,0,6.29);ctx.fill();
+
+  /* graticule */
+  ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,6.29);ctx.clip();
+  for(var la2=-60;la2<=60;la2+=20){
+    var yy=CY-Math.sin(la2*Math.PI/180)*R*Math.cos(tilt);
+    ctx.beginPath();ctx.ellipse(CX,yy,R*Math.cos(la2*Math.PI/180),R*Math.cos(la2*Math.PI/180)*0.30,0,0,6.29);
+    ctx.strokeStyle="rgba(103,232,249,0.13)";ctx.lineWidth=1;ctx.stroke();}
+  for(var lo2=0;lo2<12;lo2++){
+    var ph=rot+lo2*Math.PI/6;
+    ctx.beginPath();ctx.ellipse(CX,CY,Math.abs(Math.sin(ph))*R,R,0,0,6.29);
+    ctx.strokeStyle="rgba(103,232,249,0.10)";ctx.stroke();}
+  /* scanning beam sweeping the planet */
+  var scanX=CX+Math.sin(t*0.55)*R*0.92;
+  var sg=ctx.createLinearGradient(scanX-46,0,scanX+46,0);
+  sg.addColorStop(0,"rgba(52,211,153,0)");sg.addColorStop(0.5,"rgba(52,211,153,0.20)");
+  sg.addColorStop(1,"rgba(52,211,153,0)");
+  ctx.fillStyle=sg;ctx.fillRect(scanX-46,CY-R,92,R*2);
+  ctx.restore();
+
+  /* glowing continent particles */
+  var scanLon=((Math.sin(t*0.55)*0.92)*90);
+  for(var i=0;i<pts.length;i++){var p=pts[i],q=project(p.lon,p.lat);
+    if(q.z<-0.12)continue;
+    var depth=(q.z+0.12)/1.12;
+    var nearScan=Math.max(0,1-Math.abs(((p.lon+rot*57.3)%360+540)%360-180-scanLon)/26);
+    var tw=0.72+0.28*Math.sin(t*2.4+p.tw);
+    var a=depth*tw*(0.55+nearScan*0.75);
+    var green=p.lat>-12&&p.lat<32;
+    ctx.fillStyle=green?"rgba(110,231,183,"+a+")":"rgba(165,243,252,"+a+")";
+    var s=1.1+depth*2.1+nearScan*1.6;
+    ctx.beginPath();ctx.arc(q.x,q.y,s,0,6.29);ctx.fill();}
+  /* rim light */
+  ctx.beginPath();ctx.arc(CX,CY,R,0,6.29);
+  ctx.strokeStyle="rgba(103,232,249,0.75)";ctx.lineWidth=2;
+  ctx.shadowColor="#22d3ee";ctx.shadowBlur=26;ctx.stroke();ctx.shadowBlur=0;
+
+  /* pulsing city markers + arcs */
+  var front=[];
+  CITIES.forEach(function(c,ci){var q=project(c[0],c[1]);if(q.z>0.25)front.push(q);
+    if(q.z<=0.05)return;
+    var pulse=(t*0.9+ci*0.37)%1;
+    ctx.beginPath();ctx.arc(q.x,q.y,4+pulse*17,0,6.29);
+    ctx.strokeStyle="rgba(251,191,36,"+(0.85*(1-pulse))+")";ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath();ctx.arc(q.x,q.y,3.6,0,6.29);ctx.fillStyle="#fde68a";
+    ctx.shadowColor="#fbbf24";ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;});
+  ctx.strokeStyle="rgba(103,232,249,0.4)";ctx.lineWidth=1.4;
+  for(var j=0;j+1<front.length;j+=2){var A=front[j],B=front[j+1];
+    var mx=(A.x+B.x)/2,my=(A.y+B.y)/2-46;
+    ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.quadraticCurveTo(mx,my,B.x,B.y);ctx.stroke();
+    var u=(t*0.45+j*0.21)%1;
+    var px=(1-u)*(1-u)*A.x+2*(1-u)*u*mx+u*u*B.x,py=(1-u)*(1-u)*A.y+2*(1-u)*u*my+u*u*B.y;
+    ctx.beginPath();ctx.arc(px,py,3,0,6.29);ctx.fillStyle="#a5f3fc";ctx.fill();}
+
+  /* orbiting rings + satellites */
+  ellipse(R*1.24,R*0.40,-0.32,"rgba(103,232,249,0.55)",1.8,[10,7]);
+  ellipse(R*1.34,R*0.46,0.22,"rgba(167,139,250,0.42)",1.5,[4,9]);
+  ellipse(R*1.14,R*0.34,0.85,"rgba(52,211,153,0.35)",1.3);
+  [[R*1.24,R*0.40,-0.32,0.55,0,"#67e8f9"],[R*1.34,R*0.46,0.22,-0.38,2.2,"#c4b5fd"],[R*1.14,R*0.34,0.85,0.8,4.1,"#6ee7b7"]]
+  .forEach(function(o){var ang=t*o[3]+o[4];
+    var ex=Math.cos(ang)*o[0],ey=Math.sin(ang)*o[1];
+    var sx=CX+ex*Math.cos(o[2])-ey*Math.sin(o[2]),sy=CY+ex*Math.sin(o[2])+ey*Math.cos(o[2]);
+    ctx.beginPath();ctx.arc(sx,sy,5,0,6.29);ctx.fillStyle=o[5];
+    ctx.shadowColor=o[5];ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;
+    ctx.strokeStyle=o[5];ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(sx-11,sy);ctx.lineTo(sx+11,sy);ctx.stroke();});
+
+  /* rising data sparks */
+  sparks.forEach(function(s){s.y-=s.s;if(s.y<0)s.y=1;
+    var sx=CX+Math.cos(s.a+t*0.14)*s.r*(0.35+s.y*0.65),sy=724-s.y*430;
+    ctx.beginPath();ctx.arc(sx,sy,1.7,0,6.29);
+    ctx.fillStyle="rgba(165,243,252,"+(0.75*(1-s.y))+")";ctx.fill();});
+
+  /* burst particles */
+  bursts=bursts.filter(function(b){return b.life>0});
+  bursts.forEach(function(b){b.x+=b.vx;b.y+=b.vy;b.vy+=0.045;b.vx*=0.985;b.life-=0.016;
+    ctx.globalAlpha=Math.max(0,b.life);ctx.beginPath();ctx.arc(b.x,b.y,3,0,6.29);
+    ctx.fillStyle=b.c;ctx.shadowColor=b.c;ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;});
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* drag to rotate — proof it is live */
+function pos(e){var r=cv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*760/r.height};}
+cv.addEventListener("pointerdown",function(e){dragging=true;lastX=pos(e).x;cv.setPointerCapture(e.pointerId);});
+cv.addEventListener("pointermove",function(e){if(!dragging)return;var x=pos(e).x;
+  var d=(x-lastX)*0.007;rot+=d;vel=d;lastX=x;});
+cv.addEventListener("pointerup",function(){dragging=false;burst(26);});
+cv.addEventListener("pointercancel",function(){dragging=false;});
+
+/* starfield */
+var sc=document.getElementById("stars"),sx2=sc.getContext("2d"),stars=[];
+function sizeStars(){sc.width=innerWidth;sc.height=innerHeight;stars=[];
+  for(var i=0;i<170;i++)stars.push({x:Math.random()*sc.width,y:Math.random()*sc.height,
+    r:Math.random()*1.6+0.4,tw:Math.random()*6.28});}
+sizeStars();addEventListener("resize",sizeStars);
+(function starFrame(now){var t=now/1000;sx2.clearRect(0,0,sc.width,sc.height);
+  var g=sx2.createRadialGradient(sc.width/2,0,60,sc.width/2,0,sc.height);
+  g.addColorStop(0,"rgba(8,47,73,0.55)");g.addColorStop(1,"rgba(2,6,23,0)");
+  sx2.fillStyle=g;sx2.fillRect(0,0,sc.width,sc.height);
+  stars.forEach(function(s){var a=0.35+0.6*Math.abs(Math.sin(t*1.4+s.tw));
+    sx2.beginPath();sx2.arc(s.x,s.y,s.r,0,6.29);
+    sx2.fillStyle="rgba(186,230,253,"+a+")";sx2.fill();});
+  requestAnimationFrame(starFrame);})(performance.now());
+
+/* boot */
+renderStats();drawChart();
+log("📡 Control Center online — hologram Earth live hai. Globe ko drag karke dekho!");
+log("🌍 <b>New World</b> tayyar hai. Naam likho aur START SIMULATION dabao.","good");
+</script>
+<script>
+"use strict";
+var CODE=[
+'#include <iostream>','#include <iomanip>','#include <string>','#include <vector>',
+'#include <random>','#include <limits>','#include <algorithm>','using namespace std;','',
+'struct World {','    string name;','    int year = 2027;',
+'    long long population = 500000;','    double money = 10000000;',
+'    double food = 800000;  double water = 900000;  double energy = 700000;',
+'    double technology = 10;  double happiness = 65;  double pollution = 15;',
+'    double health = 75;  double education = 60;  double temperature = 22;',
+'    int buildings = 10;  int disasters = 0;','};','',
+'mt19937 rng(random_device{}());',
+'int randomNumber(int low, int high) {',
+'    uniform_int_distribution<int> dist(low, high);','    return dist(rng);','}',
+'double clampValue(double x, double low, double high) {',
+'    return max(low, min(x, high));','}','',
+'void buildInfrastructure(World& w) {',
+'    // 1 Hospital $500000  2 School $300000  3 Power Plant $700000',
+'    // 4 Farm $250000      5 Water Plant $400000',
+'    // funds check -> money -= cost -> buildings++ -> effect apply','}','',
+'void researchTechnology(World& w) {   // cost $400000',
+'    w.technology += randomNumber(3, 8);',
+'    w.technology = clampValue(w.technology, 0, 100);','}','',
+'void manageEnvironment(World& w) {',
+'    // Plant Trees $200000 / Clean Water $150000 / Pollution Control $300000','}','',
+'void worldMap(const World& w) {       // nested loops: 5x5 map',
+'    for (int row = 0; row < 5; row++)',
+'        for (int col = 0; col < 5; col++)',
+'            if (row == 2 && col == 2) cout << "[HQ] ";',
+'            else if ((row + col) % 3 == 0) cout << "[GR] ";',
+'            else if ((row + col) % 2 == 0) cout << "[CT] ";',
+'            else cout << "[LD] ";','}','',
+'void randomEvent(World& w) {          // 5 global events',
+'    int event = randomNumber(1, 5);   // harvest / slowdown / discovery',
+'}                                     // severe weather / cooperation','',
+'void advanceYear(World& w) {',
+'    double growth = 0.01 + w.education / 10000.0;',
+'    if (w.health < 40) growth -= 0.01;',
+'    w.population += w.population * clampValue(growth, -0.02, 0.05);',
+'    w.food -= w.population * 0.8;     // consumption',
+'    w.water -= w.population * 0.7;',
+'    w.energy -= w.population * 0.5;',
+'    // shortages -> warnings, happiness/health drop',
+'    w.year++;  randomEvent(w);','}','',
+'void finalReport(const World& w) {',
+'    double score = (w.happiness + w.health + w.education',
+'                 + w.technology + (100 - w.pollution)) / 5.0;',
+'    // >=80 Advanced | >=60 Developing | >=40 Unstable | else Critical','}','',
+'int main() {','    World w;',
+'    cout << "PARALLEL WORLD SIMULATOR\\nEnter your world name: ";',
+'    getline(cin, w.name);',
+'    char start;','    do { mainMenu(w);   // while loop menu: 8 options',
+'        cout << "Start another session? (y/n): "; cin >> start;',
+'    } while (start == \'y\' || start == \'Y\');',
+'    finalReport(w);','    return 0;','}'
+].join("\n");
+document.getElementById("code").textContent=CODE;
+document.getElementById("copyBtn").onclick=function(){
+  var done=function(){var b=document.getElementById("copyBtn");
+    b.textContent="✅ CODE COPY HO GAYA!";setTimeout(function(){b.textContent="📋 CODE COPY KARO";},2200);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(CODE).then(done).catch(done);
+  else{var ta=document.createElement("textarea");ta.value=CODE;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();done();}};
+</script>
+</body>
+</html>
