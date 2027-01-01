@@ -156,12 +156,12 @@
   .goal .reward{margin:8px 0 0;font-size:12.5px;font-weight:800;color:var(--muted);}
 
   /* log */
-  .log{background:var(--log-bg);border-radius:16px;padding:13px 15px;color:var(--log-ink);
-    font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:13px;line-height:1.65;
+  .log{background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:13px 15px;
+    color:var(--ink);font-size:13.5px;font-weight:800;line-height:1.65;
     height:148px;overflow-y:auto;scrollbar-width:thin;}
-  .log .dim{color:#7fa6c9;}
-  .log .warn{color:#ffb3b8;}
-  .log .gold{color:#ffd93b;}
+  .log .dim{color:var(--muted);}
+  .log .warn{color:var(--red);}
+  .log .gold{color:#b97d00;}
 
   /* presentation sections */
   .credit-chips{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 12px;}
@@ -176,27 +176,10 @@
   .how-card .ic{font-size:24px;line-height:1;}
   .how-card h3{font-family:"Fredoka",sans-serif;font-size:16.5px;margin:8px 0 5px;}
   .how-card p{margin:0;font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.55;}
-  .how-card code,.say code{font-family:ui-monospace,Consolas,monospace;background:rgba(29,155,240,.14);
-    color:var(--ink);border-radius:6px;padding:1px 6px;font-size:12.5px;font-weight:700;}
   .say{margin-top:12px;background:linear-gradient(140deg,rgba(34,181,115,.14),rgba(29,155,240,.10));
     border:2px dashed var(--green);border-radius:16px;padding:14px 16px;}
   .say h3{font-family:"Fredoka",sans-serif;margin:0 0 8px;font-size:16.5px;}
   .say ol{margin:0;padding-left:20px;font-size:14px;font-weight:800;line-height:1.75;}
-  details.code-box{background:var(--log-bg);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);}
-  details.code-box summary{cursor:pointer;list-style:none;color:#fff;font-family:"Fredoka",sans-serif;
-    font-size:18px;padding:17px 18px;display:flex;align-items:center;gap:10px;min-height:56px;}
-  details.code-box summary::-webkit-details-marker{display:none;}
-  details.code-box summary .arrow{margin-left:auto;transition:transform .25s ease;font-size:15px;}
-  details.code-box[open] summary .arrow{transform:rotate(180deg);}
-  details.code-box summary small{font-family:"Nunito",sans-serif;font-weight:800;font-size:12.5px;color:#9fc6e8;}
-  .code-tools{display:flex;gap:9px;flex-wrap:wrap;padding:0 16px 13px;}
-  .copy-btn{background:#ffd93b;color:#5c3a00;font-family:"Fredoka",sans-serif;font-size:15px;
-    border-radius:12px;padding:10px 18px;box-shadow:0 4px 0 rgba(0,0,0,.3);}
-  .copy-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3);}
-  .code-scroll{overflow:auto;max-height:560px;padding:0 16px 18px;scrollbar-width:thin;}
-  .code-scroll pre{margin:0;color:#d6ecff;font-family:ui-monospace,"SF Mono",Consolas,monospace;
-    font-size:12.5px;line-height:1.62;white-space:pre;}
-  @media (max-width:520px){ .code-scroll pre{font-size:11px;} }
 
   footer{text-align:center;margin-top:20px;font-weight:900;font-size:13.5px;color:var(--ink);opacity:.85;line-height:1.5;}
   footer .name{font-family:"Fredoka",sans-serif;letter-spacing:1.5px;}
@@ -245,8 +228,6 @@
 
   <div class="credit-chips">
     <span class="chip gold">🎓 Made by Zain Ali — BSCS, AIOU</span>
-    <span class="chip">💻 C++ Project</span>
-    <span class="chip">🏙️ Functions · Loops · Switch-Case</span>
     <span class="chip">🔴 Live Animation — video nahi!</span>
   </div>
 
@@ -286,7 +267,7 @@
     <div class="side">
       <section class="panel" aria-label="Build menu">
         <h2>🏗️ Build Menu</h2>
-        <p class="hint">Button dabao, building city mein ban jayegi. Yehi costs tumhare C++ program wale hain.</p>
+        <p class="hint">Button dabao, building city mein ban jayegi.</p>
         <div class="build-grid">
           <button class="build-btn school" id="btnSchool" type="button">
             <span class="count" id="countSchool">0</span>
@@ -325,7 +306,7 @@
 
       <section class="panel" aria-label="City status">
         <h2>📋 City Status</h2>
-        <p class="hint">Bilkul tumhare program ke <b>cityStatus()</b> jaisa.</p>
+        <p class="hint">Tumhari city ki poori report yahan hai.</p>
         <div class="status-grid">
           <div class="stat"><span class="sw" style="background:#22b573"></span><div><div class="k">Budget</div><div class="v" id="stBudget">$100,000</div></div></div>
           <div class="stat"><span class="sw" style="background:#1d9bf0"></span><div><div class="k">Population</div><div class="v" id="stPop">500</div></div></div>
@@ -347,8 +328,8 @@
       </section>
 
       <section class="panel" aria-label="City log">
-        <h2>💻 City Log</h2>
-        <p class="hint">Program jo bolta hai, yahan likha ata hai.</p>
+        <h2>📣 City Messages</h2>
+        <p class="hint">City mein jo hota hai, uska message yahan ata hai.</p>
         <div class="log" id="log" aria-live="polite"></div>
       </section>
     </div>
@@ -356,210 +337,51 @@
 
   <section class="panel present" aria-label="How it works">
     <h2>🎓 How It Works — Sir Ko Samjhao</h2>
-    <p class="hint">Ye game mere C++ program ki live shakal hai. Har button ek function hai, har building ek decision.</p>
+    <p class="hint">Ye meri city building game hai. Har button dabane se city mein nayi building banti hai.</p>
     <div class="how-grid">
       <div class="how-card">
         <div class="ic">🧮</div>
-        <h3>Variables — City Ka Data</h3>
-        <p>Program ki shuruaat mein global variables hain: <code>budget = 100000</code>, <code>population = 500</code>, aur <code>schools</code>, <code>hospitals</code>, <code>parks</code>, <code>roads</code> sab zero se start hote hain. Upar wale counters bilkul yehi variables hain.</p>
+        <h3>Budget Aur Population</h3>
+        <p>Mayor ke paas shuruaat mein <b>$100,000</b> budget hota hai aur city mein <b>500 log</b> rehte hain. Upar wale counters har waqt budget, population aur khushi dikhate hain.</p>
       </div>
       <div class="how-card">
         <div class="ic">🏗️</div>
-        <h3>Functions — Har Kaam Alag</h3>
-        <p>Har building ka apna function hai: <code>buildSchool()</code>, <code>buildHospital()</code>, <code>buildPark()</code>, <code>buildRoad()</code>. Button dabana matlab function call karna — building city mein ban jati hai aur counter badh jata hai.</p>
+        <h3>Buildings Banao</h3>
+        <p>School, hospital, park aur road — jo button dabao ge, wohi building city mein ban jayegi, budget se paisa katega aur naye log city mein ayenge.</p>
       </div>
       <div class="how-card">
         <div class="ic">🤔</div>
-        <h3>If-Else — Budget Check</h3>
-        <p>Function pehle check karta hai: <code>if (budget &gt;= 20000)</code> to paisa minus aur building ready. Warna <code>else</code> mein message ata hai: <b>"Not enough budget!"</b> — khud try karo, paisa khatam karke dekho.</p>
+        <h3>Budget Check</h3>
+        <p>Agar budget kam ho to building nahi banti aur message ata hai: <b>"Not enough budget!"</b> Phir Next Day dabao, tax milega aur paisa wapas ayega.</p>
       </div>
       <div class="how-card">
         <div class="ic">🔀</div>
-        <h3>Switch-Case — Menu Choice</h3>
-        <p><code>main()</code> mein <code>switch (choice)</code> user ki choice par sahi function chalata hai: 1 = School, 2 = Hospital, 3 = Park, 4 = Road, 5 = Status, 6 = Map, 7 = Exit. Ye buttons wahi menu hai.</p>
+        <h3>Menu Se Choice</h3>
+        <p>Build Menu se apni pasand choose karo — school parhai ke liye, hospital sehat ke liye, park khushi ke liye aur road safar ke liye. Har choice city ko behtar banati hai.</p>
       </div>
       <div class="how-card">
-        <div class="ic">🔁</div>
-        <h3>Loops — Map Aur Menu</h3>
-        <p><code>do-while</code> loop menu ko bar bar dikhata hai jab tak user Exit na kare. Aur <code>cityMap()</code> mein <b>nested loop</b> (loop ke andar loop) 5×5 grid banata hai — upar wali live city usi nested-loop map se inspired hai, bas ab buildings rang-birangi aur asli lagti hain.</p>
+        <div class="ic">🗺️</div>
+        <h3>Live City Map</h3>
+        <p>Upar wali city ek live map hai — khali plots par buildings banti hain, roads par cars chalti hain aur footpath par log ghoomte hain.</p>
       </div>
       <div class="how-card">
         <div class="ic">🚗</div>
-        <h3>Live Animation — Wow Factor</h3>
-        <p>Cars roads par chalti hain, red light par rukti hain, log footpath par walk aur run karte hain. Ye <b>video nahi hai</b> — animation har second live chal rahi hai, bilkul real city ki tarah.</p>
+        <h3>Live Animation</h3>
+        <p>Cars red light par rukti hain, log walk aur run karte hain, raat ko lights jal jati hain. Ye <b>video nahi hai</b> — animation har second live chal rahi hai, bilkul real city ki tarah.</p>
       </div>
     </div>
-    <div class="say">
+    <div class="say">    <div class="say">
       <h3>🎤 Presentation Mein Ye Bolo</h3>
       <ol>
-        <li>"Sir, ye mera <b>Dream City</b> project hai — ek city building simulation, C++ mein likha hai."</li>
-        <li>"Is mein <b>functions, if-else, switch-case aur nested loops</b> use hue hain."</li>
-        <li>"Mayor ke paas <code>$100,000</code> budget hai. School, hospital, park, road — jo banao, budget se paisa kat-ta hai."</li>
-        <li>"Budget kam ho to program khud kehta hai: <b>Not enough budget!</b>"</li>
+        <li>"Sir, ye mera <b>Dream City</b> project hai — ek live city building simulation hai."</li>
+        <li>"Is mein mayor budget sambhalta hai aur city ko step by step behtar banata hai."</li>
+        <li>"Mayor ke paas <b>$100,000</b> budget hai. School, hospital, park, road — jo banao, budget se paisa kat-ta hai."</li>
+        <li>"Budget kam ho to game khud kehta hai: <b>Not enough budget!</b>"</li>
         <li>"Aur ye city <b>live</b> hai — cars chal rahi hain, log ghoom rahe hain. Ye video nahi, real animation hai."</li>
       </ol>
     </div>
   </section>
 
-  <section class="present" aria-label="C++ source code">
-    <details class="code-box" id="codeBox">
-      <summary>💻 View C++ Code <small>mera original program — tap karke kholo</small><span class="arrow">▼</span></summary>
-      <div class="code-tools">
-        <button class="copy-btn" id="copyCodeBtn" type="button">📋 Copy Code</button>
-      </div>
-      <div class="code-scroll">
-<pre><code id="cppCode">#include &lt;iostream&gt;
-#include &lt;string&gt;
-using namespace std;
-
-// City Variables
-int budget = 100000;
-int population = 500;
-int schools = 0;
-int hospitals = 0;
-int parks = 0;
-int roads = 0;
-
-// Function: Show Menu
-void showMenu() {
-    cout &lt;&lt; "\n========== DREAM CITY ==========\n";
-    cout &lt;&lt; "1. Build School\n";
-    cout &lt;&lt; "2. Build Hospital\n";
-    cout &lt;&lt; "3. Build Park\n";
-    cout &lt;&lt; "4. Build Road\n";
-    cout &lt;&lt; "5. City Status\n";
-    cout &lt;&lt; "6. Show City Map\n";
-    cout &lt;&lt; "7. Exit\n";
-    cout &lt;&lt; "Budget: $" &lt;&lt; budget &lt;&lt; endl;
-    cout &lt;&lt; "Enter Choice: ";
-}
-
-// Function: Build School
-void buildSchool() {
-    if (budget &gt;= 20000) {
-        budget -= 20000;
-        schools++;
-        cout &lt;&lt; "School successfully built!\n";
-    }
-    else {
-        cout &lt;&lt; "Not enough budget!\n";
-    }
-}
-
-// Function: Build Hospital
-void buildHospital() {
-    if (budget &gt;= 30000) {
-        budget -= 30000;
-        hospitals++;
-        cout &lt;&lt; "Hospital successfully built!\n";
-    }
-    else {
-        cout &lt;&lt; "Not enough budget!\n";
-    }
-}
-
-// Function: Build Park
-void buildPark() {
-    if (budget &gt;= 10000) {
-        budget -= 10000;
-        parks++;
-        cout &lt;&lt; "Park successfully built!\n";
-    }
-    else {
-        cout &lt;&lt; "Not enough budget!\n";
-    }
-}
-
-// Function: Build Road
-void buildRoad() {
-    if (budget &gt;= 15000) {
-        budget -= 15000;
-        roads++;
-        cout &lt;&lt; "Road successfully built!\n";
-    }
-    else {
-        cout &lt;&lt; "Not enough budget!\n";
-    }
-}
-
-// Function: City Status
-void cityStatus() {
-    cout &lt;&lt; "\n======= CITY STATUS =======\n";
-    cout &lt;&lt; "Budget: $" &lt;&lt; budget &lt;&lt; endl;
-    cout &lt;&lt; "Population: " &lt;&lt; population &lt;&lt; endl;
-    cout &lt;&lt; "Schools: " &lt;&lt; schools &lt;&lt; endl;
-    cout &lt;&lt; "Hospitals: " &lt;&lt; hospitals &lt;&lt; endl;
-    cout &lt;&lt; "Parks: " &lt;&lt; parks &lt;&lt; endl;
-    cout &lt;&lt; "Roads: " &lt;&lt; roads &lt;&lt; endl;
-}
-
-// Function: City Map (Nested Loop)
-void cityMap() {
-    cout &lt;&lt; "\n======= CITY MAP =======\n";
-
-    for (int i = 1; i &lt;= 5; i++) {
-        for (int j = 1; j &lt;= 5; j++) {
-            if (i == 1 &amp;&amp; j == 1)
-                cout &lt;&lt; "[S] ";
-            else if (i == 2 &amp;&amp; j == 2)
-                cout &lt;&lt; "[H] ";
-            else if (i == 3 &amp;&amp; j == 3)
-                cout &lt;&lt; "[P] ";
-            else
-                cout &lt;&lt; "[R] ";
-        }
-        cout &lt;&lt; endl;
-    }
-}
-
-// Main Function
-int main() {
-    int choice;
-
-    do {
-        showMenu();
-        cin &gt;&gt; choice;
-
-        switch (choice) {
-            case 1:
-                buildSchool();
-                break;
-
-            case 2:
-                buildHospital();
-                break;
-
-            case 3:
-                buildPark();
-                break;
-
-            case 4:
-                buildRoad();
-                break;
-
-            case 5:
-                cityStatus();
-                break;
-
-            case 6:
-                cityMap();
-                break;
-
-            case 7:
-                cout &lt;&lt; "Thank you, Mayor!\n";
-                break;
-
-            default:
-                cout &lt;&lt; "Invalid choice!\n";
-        }
-
-    } while (choice != 7);
-
-    return 0;
-}</code></pre>
-      </div>
-    </details>
-  </section>
 
   <footer>
     <b>Dream City — City Building Simulation</b><br>
@@ -674,7 +496,7 @@ function resetCity(announce){
   particles = []; floaters = [];
   missionDone = false;
   document.getElementById("log").innerHTML = "";
-  logLine("========== DREAM CITY ==========", "gold");
+  logLine("🏙️ Dream City mein khush amdeed!", "gold");
   logLine("Welcome, Mayor! Budget: $100,000 · Population: 500");
   logLine("Build karo — cars aur log live chal rahe hain.", "dim");
   updateHUD();
@@ -1436,27 +1258,6 @@ canvas.addEventListener("pointerdown", function(e){
   }
 });
 
-$("copyCodeBtn").addEventListener("click", function(){
-  var btn = this;
-  var code = document.getElementById("cppCode").textContent;
-  function done(){
-    btn.textContent = "✓ Code Copied!";
-    setTimeout(function(){ btn.textContent = "📋 Copy Code"; }, 2200);
-  }
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(code).then(done, function(){ fallback(); });
-  } else fallback();
-  function fallback(){
-    var ta = document.createElement("textarea");
-    ta.value = code;
-    ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); done(); }
-    catch(e){ btn.textContent = "Copy nahi hua — code select karo"; }
-    document.body.removeChild(ta);
-  }
-});
 
 resetCity(false);
 requestAnimationFrame(frame);

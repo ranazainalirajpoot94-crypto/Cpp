@@ -85,8 +85,6 @@ h1{font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(30px,8vw,62px
 .explain div{background:#0a1c30;border:1px solid #22d3ee22;border-radius:14px;padding:13px 15px}
 .explain h3{margin:0 0 5px;font-family:"Share Tech Mono",monospace;font-size:14px;color:var(--cy2)}
 .explain p{margin:0;color:#bae6fd;font-weight:600;font-size:15px;line-height:1.45}
-pre{background:#020a16;border:1px solid #22d3ee2b;border-radius:14px;padding:14px;overflow-x:auto;font-family:"Share Tech Mono",monospace;font-size:12px;line-height:1.55;color:#a5f3fc;max-height:420px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
-details summary{cursor:pointer;font-family:Orbitron,sans-serif;font-size:16px;color:#fff;padding:8px 0;min-height:44px}
 #toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,90px);z-index:50;background:#082f49f2;border:1.5px solid var(--cy);color:#fff;font-weight:700;font-size:16px;border-radius:999px;padding:13px 22px;box-shadow:0 0 30px #22d3ee66;transition:transform .45s cubic-bezier(.2,.9,.3,1.25);max-width:92vw;text-align:center;pointer-events:none}
 #toast.show{transform:translate(-50%,0)}
 #banner{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:#02061788;backdrop-filter:blur(3px);padding:20px}
@@ -156,7 +154,7 @@ footer{text-align:center;color:#7dd3fc77;font-family:"Share Tech Mono",monospace
 
   <section class="panel">
     <h2>🗺️ WORLD <span>REGIONAL MAP</span></h2>
-    <p class="hint" style="text-align:center">Nested loops se bana 5×5 map — bilkul C++ program jaisa.</p>
+    <p class="hint" style="text-align:center">Apni duniya ke 5×5 hisse — beech mein Headquarters hai.</p>
     <div class="map" id="map"></div>
     <div class="legend" style="justify-content:center;margin-top:12px">
       <span>HQ = Headquarters</span><span>GR = Green Region</span><span>CT = City Region</span><span>LD = Land Region</span>
@@ -171,7 +169,7 @@ footer{text-align:center;color:#7dd3fc77;font-family:"Share Tech Mono",monospace
 
   <section class="panel" id="reportPanel">
     <h2>🏆 FINAL WORLD <span>REPORT</span></h2>
-    <p class="hint" style="text-align:center" id="reportHint">Score = (Happiness + Health + Education + Technology + (100 − Pollution)) ÷ 5</p>
+    <p class="hint" style="text-align:center" id="reportHint">Score khushi, sehat, taleem, technology aur saaf mahol se banta hai.</p>
     <div class="score" id="score">—</div>
     <div class="status" id="status">ADVANCE KARO, SCORE BANAO</div>
     <div class="row" style="margin-top:18px">
@@ -182,27 +180,19 @@ footer{text-align:center;color:#7dd3fc77;font-family:"Share Tech Mono",monospace
 
   <section class="panel">
     <h2>🎓 SIR KO <span>SAMJHAO</span></h2>
-    <p class="hint">Class mein ye points bolna — program ke peeche ka concept.</p>
+    <p class="hint">Class mein ye points asaan alfaaz mein bolna.</p>
     <div class="explain">
-      <div><h3>struct World</h3><p>Saara data — population, money, food, happiness — ek hi <b>struct</b> mein band hai. Ek variable <b>w</b> poori duniya ko represent karta hai.</p></div>
-      <div><h3>Functions</h3><p>Har kaam ka alag function: <b>buildInfrastructure()</b>, <b>researchTechnology()</b>, <b>advanceYear()</b>. Code saaf, modular aur dobara use ke qabil.</p></div>
-      <div><h3>Loops</h3><p>Menu <b>while loop</b> mein chalta hai, session <b>do-while</b> se restart hota hai, aur 5×5 map <b>nested loops</b> se banta hai.</p></div>
-      <div><h3>Random Events</h3><p><b>mt19937</b> random engine har saal ek global event deta hai — kabhi discovery, kabhi severe weather. Har game alag hota hai.</p></div>
-      <div><h3>clampValue()</h3><p>Har percentage 0–100 ke andar rehti hai. Health 108% nahi ho sakti — <b>clamp</b> function values ko hadd mein rakhta hai.</p></div>
-      <div><h3>Simulation Logic</h3><p>Har saal population badhti hai, food/water/energy kharch hoti hai. Kami ho to warnings aur happiness/health girti hai — bilkul asal duniya jaisa system.</p></div>
+      <div><h3>Duniya Ka Data</h3><p>Population, paisa, khana, paani, khushi aur sehat — saari maloomat ek hi jagah rakhi hai, is liye poori duniya asani se chalti hai.</p></div>
+      <div><h3>Har Kaam Alag</h3><p>Building banana, research karna aur saal aage badhana — har kaam alag hisse mein hai, is liye project saaf aur samajhne mein asaan hai.</p></div>
+      <div><h3>World Map</h3><p>Duniya ko 5×5 hisson mein baanta gaya hai. Beech mein Headquarters hai, aas paas green, city aur land wale hisse hain.</p></div>
+      <div><h3>Har Saal Naya Event</h3><p>Har saal ek naya global event aata hai — kabhi achi fasal, kabhi shadeed mausam. Is liye har dafa khel alag hota hai.</p></div>
+      <div><h3>Values Hadd Mein</h3><p>Khushi, sehat aur technology hamesha 0 se 100 ke andar rehti hai. Sehat 100 se zyada nahi ho sakti, bilkul asal zindagi ki tarah.</p></div>
+      <div><h3>Asal Duniya Jaisa System</h3><p>Har saal population badhti hai aur khana, paani aur energy kharch hoti hai. Kami ho jaye to khushi aur sehat gir jati hai.</p></div>
     </div>
   </section>
 
-  <section class="panel">
-    <details>
-      <summary>💻 VIEW C++ CODE</summary>
-      <p class="hint">Asal program ka core code — copy karke apne compiler mein chala sakte ho.</p>
-      <pre id="code"></pre>
-      <button class="btn primary" id="copyBtn" style="width:100%">📋 CODE COPY KARO</button>
-    </details>
-  </section>
 
-  <footer>PARALLEL WORLD SIMULATOR · C++ UNIVERSITY PROJECT<br>MADE BY ZAIN ALI — BSCS, AIOU · ZAIN DEVELOPER</footer>
+  <footer>PARALLEL WORLD SIMULATOR · UNIVERSITY PROJECT<br>MADE BY ZAIN ALI — BSCS, AIOU · ZAIN DEVELOPER</footer>
 </div>
 
 <div id="banner"><div class="banner-card">
@@ -306,7 +296,7 @@ function drawChart(){var c=$("chart"),x=c.getContext("2d"),W2=c.width,H=c.height
 function pushHistory(){hist.push({h:W.happiness,t:W.technology,p:W.pollution,he:W.health});
   if(hist.length>40)hist.shift();drawChart();}
 
-/* ---------- actions (exact C++ costs & effects) ---------- */
+/* actions */
 var ACTIONS=[
  {g:"build",icon:"🏥",name:"Build Hospital",cost:500000,fx:"Health +8%",run:function(){W.health=clamp(W.health+8,0,100);W.buildings++;}},
  {g:"build",icon:"🏫",name:"Build School",cost:300000,fx:"Education +8%",run:function(){W.education=clamp(W.education+8,0,100);W.buildings++;}},
@@ -332,7 +322,7 @@ function doAction(a){
   pushHistory();renderStats();
 }
 
-/* ---------- advance year (exact C++ logic) ---------- */
+/* advance year */
 var EVENTS=[
  {t:"🌾 Agricultural Success!",x:"Fasal zabardast hui! Food +100,000 aur Economy +$200,000.",kind:"good",
   run:function(){W.food+=100000;W.money+=200000;}},
@@ -370,7 +360,7 @@ $("advanceBtn").onclick=function(){
   pushHistory();renderStats();
 };
 
-/* ---------- map 5x5 (nested loops, exact pattern) ---------- */
+/* map 5x5 */
 (function(){var m=$("map"),names={HQ:"HEADQUARTERS",GR:"GREEN",CT:"CITY",LD:"LAND"};
   for(var r=0;r<5;r++)for(var c=0;c<5;c++){
     var t=(r===2&&c===2)?"HQ":((r+c)%3===0?"GR":((r+c)%2===0?"CT":"LD"));
@@ -587,71 +577,6 @@ sizeStars();addEventListener("resize",sizeStars);
 renderStats();drawChart();
 log("📡 Control Center online — hologram Earth live hai. Globe ko drag karke dekho!");
 log("🌍 <b>New World</b> tayyar hai. Naam likho aur START SIMULATION dabao.","good");
-</script>
-<script>
-"use strict";
-var CODE=[
-'#include <iostream>','#include <iomanip>','#include <string>','#include <vector>',
-'#include <random>','#include <limits>','#include <algorithm>','using namespace std;','',
-'struct World {','    string name;','    int year = 2027;',
-'    long long population = 500000;','    double money = 10000000;',
-'    double food = 800000;  double water = 900000;  double energy = 700000;',
-'    double technology = 10;  double happiness = 65;  double pollution = 15;',
-'    double health = 75;  double education = 60;  double temperature = 22;',
-'    int buildings = 10;  int disasters = 0;','};','',
-'mt19937 rng(random_device{}());',
-'int randomNumber(int low, int high) {',
-'    uniform_int_distribution<int> dist(low, high);','    return dist(rng);','}',
-'double clampValue(double x, double low, double high) {',
-'    return max(low, min(x, high));','}','',
-'void buildInfrastructure(World& w) {',
-'    // 1 Hospital $500000  2 School $300000  3 Power Plant $700000',
-'    // 4 Farm $250000      5 Water Plant $400000',
-'    // funds check -> money -= cost -> buildings++ -> effect apply','}','',
-'void researchTechnology(World& w) {   // cost $400000',
-'    w.technology += randomNumber(3, 8);',
-'    w.technology = clampValue(w.technology, 0, 100);','}','',
-'void manageEnvironment(World& w) {',
-'    // Plant Trees $200000 / Clean Water $150000 / Pollution Control $300000','}','',
-'void worldMap(const World& w) {       // nested loops: 5x5 map',
-'    for (int row = 0; row < 5; row++)',
-'        for (int col = 0; col < 5; col++)',
-'            if (row == 2 && col == 2) cout << "[HQ] ";',
-'            else if ((row + col) % 3 == 0) cout << "[GR] ";',
-'            else if ((row + col) % 2 == 0) cout << "[CT] ";',
-'            else cout << "[LD] ";','}','',
-'void randomEvent(World& w) {          // 5 global events',
-'    int event = randomNumber(1, 5);   // harvest / slowdown / discovery',
-'}                                     // severe weather / cooperation','',
-'void advanceYear(World& w) {',
-'    double growth = 0.01 + w.education / 10000.0;',
-'    if (w.health < 40) growth -= 0.01;',
-'    w.population += w.population * clampValue(growth, -0.02, 0.05);',
-'    w.food -= w.population * 0.8;     // consumption',
-'    w.water -= w.population * 0.7;',
-'    w.energy -= w.population * 0.5;',
-'    // shortages -> warnings, happiness/health drop',
-'    w.year++;  randomEvent(w);','}','',
-'void finalReport(const World& w) {',
-'    double score = (w.happiness + w.health + w.education',
-'                 + w.technology + (100 - w.pollution)) / 5.0;',
-'    // >=80 Advanced | >=60 Developing | >=40 Unstable | else Critical','}','',
-'int main() {','    World w;',
-'    cout << "PARALLEL WORLD SIMULATOR\\nEnter your world name: ";',
-'    getline(cin, w.name);',
-'    char start;','    do { mainMenu(w);   // while loop menu: 8 options',
-'        cout << "Start another session? (y/n): "; cin >> start;',
-'    } while (start == \'y\' || start == \'Y\');',
-'    finalReport(w);','    return 0;','}'
-].join("\n");
-document.getElementById("code").textContent=CODE;
-document.getElementById("copyBtn").onclick=function(){
-  var done=function(){var b=document.getElementById("copyBtn");
-    b.textContent="✅ CODE COPY HO GAYA!";setTimeout(function(){b.textContent="📋 CODE COPY KARO";},2200);};
-  if(navigator.clipboard&&navigator.clipboard.writeText)
-    navigator.clipboard.writeText(CODE).then(done).catch(done);
-  else{var ta=document.createElement("textarea");ta.value=CODE;document.body.appendChild(ta);
-    ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();done();}};
 </script>
 </body>
 </html>
