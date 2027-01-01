@@ -1,0 +1,1467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Dream City — City Building Simulation | Zain Ali, BSCS AIOU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --bg:#8fd8f2; --bg2:#d9f4d2; --panel:#ffffff; --panel2:#f2f9ff;
+    --ink:#17324f; --muted:#5b7691; --line:#d7e8f3;
+    --green:#22b573; --blue:#1d9bf0; --orange:#ff8a1e; --red:#f0444c; --gold:#ffb400;
+    --shadow:0 10px 28px rgba(18,64,105,.18);
+    --log-bg:#10233a; --log-ink:#b8f3c9;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1c33; --bg2:#0e2a2a; --panel:#16283f; --panel2:#1b3049;
+      --ink:#eef7ff; --muted:#a9c2d8; --line:#2a435f;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+      --log-bg:#081627; --log-ink:#b8f3c9;
+    }
+  }
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(700px 320px at 85% -60px, rgba(255,214,64,.55), transparent 60%),
+      linear-gradient(180deg,var(--bg) 0%,var(--bg2) 78%);
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 34px;}
+  button{font-family:inherit;cursor:pointer;border:none;min-height:44px;}
+  button:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+  .logo{display:flex;align-items:center;gap:11px;min-width:0;}
+  .logo-badge{width:52px;height:52px;border-radius:15px;background:linear-gradient(145deg,#1d9bf0,#1668c9);
+    display:grid;place-items:center;box-shadow:var(--shadow);flex:none;}
+  .logo h1{font-family:"Fredoka",sans-serif;font-size:clamp(26px,6vw,40px);line-height:.95;margin:0;letter-spacing:.5px;
+    color:#fff;text-shadow:0 2px 0 rgba(13,71,124,.55),0 5px 16px rgba(13,71,124,.35);}
+  .logo h1 .y{color:#ffd93b;}
+  .logo p{margin:2px 0 0;font-weight:800;font-size:13px;color:var(--ink);opacity:.85;}
+  @media (prefers-color-scheme: dark){ .logo p{color:#cfe8ff;} }
+  .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .pill-btn{background:var(--panel);color:var(--ink);font-weight:900;font-size:14px;border-radius:999px;
+    padding:9px 15px;box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:7px;}
+  .pill-btn:active{transform:scale(.96);}
+  .day-badge{background:#17324f;color:#ffd93b;font-family:"Fredoka",sans-serif;font-size:16px;
+    border-radius:999px;padding:10px 16px;box-shadow:var(--shadow);letter-spacing:.5px;}
+
+  /* ---------- HUD ---------- */
+  .hud{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px;margin-bottom:12px;}
+  .hud-card{background:var(--panel);border-radius:18px;padding:11px 14px;box-shadow:var(--shadow);
+    border:2px solid var(--line);min-width:0;}
+  .hud-card .label{font-size:11.5px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);
+    display:flex;align-items:center;gap:6px;white-space:nowrap;}
+  .hud-card .value{font-family:"Fredoka",sans-serif;font-size:clamp(21px,5.4vw,31px);line-height:1.12;white-space:nowrap;}
+  .hud-card.budget .value{color:var(--green);}
+  .hud-card.budget.low .value{color:var(--red);}
+  .hud-card .sub{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .happy-bar{height:9px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden;}
+  .happy-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8a1e,#ffd93b,#22b573);
+    transition:width .6s ease;width:50%;}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none;}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:1fr;gap:14px;align-items:start;}
+  @media (min-width:960px){
+    .layout{grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);}
+    .side{position:sticky;top:14px;}
+  }
+  .side{display:flex;flex-direction:column;gap:14px;min-width:0;}
+
+  /* ---------- city canvas ---------- */
+  .city-card{background:var(--panel);border-radius:24px;padding:10px;box-shadow:var(--shadow);border:2px solid var(--line);}
+  .city-frame{position:relative;border-radius:17px;overflow:hidden;background:#79c94f;line-height:0;}
+  canvas#city{width:100%;height:auto;display:block;}
+  .live-badge{position:absolute;top:10px;left:10px;background:rgba(10,25,45,.78);color:#fff;
+    font-family:"Fredoka",sans-serif;font-size:13px;letter-spacing:1.5px;border-radius:999px;
+    padding:6px 12px 6px 10px;display:flex;align-items:center;gap:7px;line-height:1;pointer-events:none;}
+  .live-dot{width:9px;height:9px;border-radius:50%;background:#ff3b47;animation:pulse 1.1s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.55}}
+  .toast{position:absolute;left:50%;bottom:14px;transform:translate(-50%,16px);opacity:0;pointer-events:none;
+    background:rgba(10,25,45,.92);color:#fff;font-weight:900;font-size:15px;border-radius:14px;
+    padding:11px 18px;transition:all .28s ease;max-width:92%;text-align:center;line-height:1.3;
+    box-shadow:0 12px 30px rgba(0,0,0,.35);z-index:3;}
+  .toast.show{transform:translate(-50%,0);opacity:1;}
+  .toast.bad{background:rgba(160,18,28,.95);}
+  .toast.good{background:rgba(10,110,62,.95);}
+  .city-hint{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 6px 2px;
+    font-size:13px;font-weight:800;color:var(--muted);line-height:1.35;}
+  .city-hint b{color:var(--ink);}
+
+  /* ---------- panels ---------- */
+  .panel{background:var(--panel);border-radius:22px;padding:16px;box-shadow:var(--shadow);border:2px solid var(--line);}
+  .panel h2{font-family:"Fredoka",sans-serif;font-size:20px;margin:0 0 3px;letter-spacing:.3px;}
+  .panel .hint{margin:0 0 13px;font-size:13px;font-weight:800;color:var(--muted);}
+
+  .build-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .build-btn{border-radius:18px;padding:13px 12px 11px;text-align:left;color:#fff;position:relative;overflow:hidden;
+    box-shadow:0 7px 0 rgba(0,0,0,.18),0 14px 24px rgba(18,64,105,.18);transition:transform .08s ease,box-shadow .08s ease;
+    min-height:104px;display:flex;flex-direction:column;gap:2px;}
+  .build-btn:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.18);}
+  .build-btn .icon{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.24);
+    display:grid;place-items:center;margin-bottom:5px;}
+  .build-btn .name{font-family:"Fredoka",sans-serif;font-size:18px;line-height:1.05;letter-spacing:.3px;}
+  .build-btn .urdu{font-size:12px;font-weight:800;opacity:.92;}
+  .build-btn .cost{margin-top:auto;font-family:"Fredoka",sans-serif;font-size:16px;background:rgba(0,0,0,.22);
+    align-self:flex-start;border-radius:999px;padding:3px 11px;}
+  .build-btn .count{position:absolute;top:11px;right:11px;background:#fff;color:#17324f;font-family:"Fredoka",sans-serif;
+    font-size:14px;min-width:27px;height:27px;border-radius:999px;display:grid;place-items:center;padding:0 7px;}
+  .build-btn.school{background:linear-gradient(150deg,#ff9d2e,#f06414);}
+  .build-btn.hospital{background:linear-gradient(150deg,#2fb9f0,#1668c9);}
+  .build-btn.park{background:linear-gradient(150deg,#35c759,#149a5b);}
+  .build-btn.road{background:linear-gradient(150deg,#5b6b82,#2e3d55);}
+  .build-btn.cant{filter:saturate(.35) brightness(.92);}
+  .build-btn.shake{animation:shake .42s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+  .row-btns{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin-top:12px;}
+  .big-btn{border-radius:16px;padding:13px 12px;font-family:"Fredoka",sans-serif;font-size:17px;letter-spacing:.3px;
+    box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .08s ease,box-shadow .08s ease;line-height:1.2;}
+  .big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18);}
+  .big-btn small{display:block;font-family:"Nunito",sans-serif;font-size:12px;font-weight:900;opacity:.9;}
+  .next-day{background:linear-gradient(150deg,#ffd93b,#ffb400);color:#5c3a00;}
+  .reset{background:var(--panel2);color:var(--ink);border:2px solid var(--line);box-shadow:0 6px 0 rgba(0,0,0,.08);}
+  .reset.confirm{background:var(--red);color:#fff;border-color:var(--red);}
+
+  /* status */
+  .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .stat{background:var(--panel2);border:2px solid var(--line);border-radius:15px;padding:10px 13px;
+    display:flex;align-items:center;gap:10px;min-width:0;}
+  .stat .sw{width:14px;height:14px;border-radius:4px;flex:none;}
+  .stat .k{font-size:12.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;line-height:1.15;}
+  .stat .v{font-family:"Fredoka",sans-serif;font-size:21px;line-height:1.1;}
+
+  .goal{margin-top:13px;background:linear-gradient(140deg,rgba(255,180,0,.16),rgba(255,217,59,.07));
+    border:2px dashed var(--gold);border-radius:16px;padding:12px 14px;}
+  .goal h3{font-family:"Fredoka",sans-serif;margin:0 0 7px;font-size:16.5px;}
+  .goal ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;
+    font-size:13.5px;font-weight:900;}
+  .goal li{display:flex;align-items:center;gap:7px;}
+  .goal .box{width:19px;height:19px;border-radius:6px;border:2.5px solid var(--gold);flex:none;
+    display:grid;place-items:center;font-size:13px;color:#fff;line-height:1;}
+  .goal li.done .box{background:var(--green);border-color:var(--green);}
+  .goal li.done{color:var(--green);}
+  .goal .reward{margin:8px 0 0;font-size:12.5px;font-weight:800;color:var(--muted);}
+
+  /* log */
+  .log{background:var(--log-bg);border-radius:16px;padding:13px 15px;color:var(--log-ink);
+    font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:13px;line-height:1.65;
+    height:148px;overflow-y:auto;scrollbar-width:thin;}
+  .log .dim{color:#7fa6c9;}
+  .log .warn{color:#ffb3b8;}
+  .log .gold{color:#ffd93b;}
+
+  /* presentation sections */
+  .credit-chips{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 12px;}
+  .chip{background:rgba(255,255,255,.82);color:#17324f;font-weight:900;font-size:12.5px;
+    border-radius:999px;padding:7px 13px;box-shadow:0 4px 14px rgba(18,64,105,.14);}
+  @media (prefers-color-scheme: dark){ .chip{background:rgba(22,40,63,.9);color:#eef7ff;} }
+  .chip.gold{background:#ffd93b;color:#5c3a00;}
+  .present{margin-top:14px;}
+  .how-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+  @media (min-width:760px){ .how-grid{grid-template-columns:1fr 1fr 1fr;} }
+  .how-card{background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:14px;}
+  .how-card .ic{font-size:24px;line-height:1;}
+  .how-card h3{font-family:"Fredoka",sans-serif;font-size:16.5px;margin:8px 0 5px;}
+  .how-card p{margin:0;font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.55;}
+  .how-card code,.say code{font-family:ui-monospace,Consolas,monospace;background:rgba(29,155,240,.14);
+    color:var(--ink);border-radius:6px;padding:1px 6px;font-size:12.5px;font-weight:700;}
+  .say{margin-top:12px;background:linear-gradient(140deg,rgba(34,181,115,.14),rgba(29,155,240,.10));
+    border:2px dashed var(--green);border-radius:16px;padding:14px 16px;}
+  .say h3{font-family:"Fredoka",sans-serif;margin:0 0 8px;font-size:16.5px;}
+  .say ol{margin:0;padding-left:20px;font-size:14px;font-weight:800;line-height:1.75;}
+  details.code-box{background:var(--log-bg);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);}
+  details.code-box summary{cursor:pointer;list-style:none;color:#fff;font-family:"Fredoka",sans-serif;
+    font-size:18px;padding:17px 18px;display:flex;align-items:center;gap:10px;min-height:56px;}
+  details.code-box summary::-webkit-details-marker{display:none;}
+  details.code-box summary .arrow{margin-left:auto;transition:transform .25s ease;font-size:15px;}
+  details.code-box[open] summary .arrow{transform:rotate(180deg);}
+  details.code-box summary small{font-family:"Nunito",sans-serif;font-weight:800;font-size:12.5px;color:#9fc6e8;}
+  .code-tools{display:flex;gap:9px;flex-wrap:wrap;padding:0 16px 13px;}
+  .copy-btn{background:#ffd93b;color:#5c3a00;font-family:"Fredoka",sans-serif;font-size:15px;
+    border-radius:12px;padding:10px 18px;box-shadow:0 4px 0 rgba(0,0,0,.3);}
+  .copy-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3);}
+  .code-scroll{overflow:auto;max-height:560px;padding:0 16px 18px;scrollbar-width:thin;}
+  .code-scroll pre{margin:0;color:#d6ecff;font-family:ui-monospace,"SF Mono",Consolas,monospace;
+    font-size:12.5px;line-height:1.62;white-space:pre;}
+  @media (max-width:520px){ .code-scroll pre{font-size:11px;} }
+
+  footer{text-align:center;margin-top:20px;font-weight:900;font-size:13.5px;color:var(--ink);opacity:.85;line-height:1.5;}
+  footer .name{font-family:"Fredoka",sans-serif;letter-spacing:1.5px;}
+  @media (max-width:430px){
+    .hud{grid-template-columns:1.2fr .95fr .95fr;gap:8px;}
+    .hud-card{padding:10px 11px;border-radius:15px;}
+    .hud-card .sub{display:none;}
+    .hud-card .label{font-size:10px;letter-spacing:.4px;gap:4px;}
+    .hud-card .label .dot{width:7px;height:7px;}
+    .build-btn{min-height:98px;}
+    .top-actions{margin-left:0;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-badge" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 48 48" fill="none">
+          <rect x="6" y="18" width="13" height="24" rx="2" fill="#ffd93b"/>
+          <rect x="21" y="8" width="14" height="34" rx="2" fill="#ffffff"/>
+          <rect x="37" y="24" width="8" height="18" rx="2" fill="#7ee2a8"/>
+          <g fill="#1668c9">
+            <rect x="24.5" y="13" width="3.4" height="4"/><rect x="29.5" y="13" width="3.4" height="4"/>
+            <rect x="24.5" y="20" width="3.4" height="4"/><rect x="29.5" y="20" width="3.4" height="4"/>
+            <rect x="24.5" y="27" width="3.4" height="4"/><rect x="29.5" y="27" width="3.4" height="4"/>
+          </g>
+          <g fill="#8a5a00"><rect x="9.5" y="23" width="3" height="3.6"/><rect x="14" y="23" width="3" height="3.6"/>
+          <rect x="9.5" y="29.5" width="3" height="3.6"/><rect x="14" y="29.5" width="3" height="3.6"/></g>
+        </svg>
+      </div>
+      <div>
+        <h1>DREAM <span class="y">CITY</span></h1>
+        <p>City Building Simulation — cars aur log live chalte hain!</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="day-badge" id="dayBadge">DAY 1</span>
+      <button class="pill-btn" id="nightBtn" type="button" aria-label="Toggle day and night">🌙 Night</button>
+      <button class="pill-btn" id="soundBtn" type="button" aria-label="Toggle sound">🔊 Sound</button>
+      <button class="pill-btn" id="pauseBtn" type="button" aria-label="Pause or play animation">⏸ Pause</button>
+    </div>
+  </header>
+
+  <div class="credit-chips">
+    <span class="chip gold">🎓 Made by Zain Ali — BSCS, AIOU</span>
+    <span class="chip">💻 C++ Project</span>
+    <span class="chip">🏙️ Functions · Loops · Switch-Case</span>
+    <span class="chip">🔴 Live Animation — video nahi!</span>
+  </div>
+
+  <section class="hud" aria-label="City budget and population">
+    <div class="hud-card budget" id="budgetCard">
+      <div class="label"><span class="dot" style="background:var(--green)"></span>Budget</div>
+      <div class="value" id="hudBudget">$100,000</div>
+      <div class="sub">Paise sambhal ke kharch karo</div>
+    </div>
+    <div class="hud-card">
+      <div class="label"><span class="dot" style="background:var(--blue)"></span>Population</div>
+      <div class="value" id="hudPop">500</div>
+      <div class="sub">Log badhte jayenge</div>
+    </div>
+    <div class="hud-card">
+      <div class="label"><span class="dot" style="background:var(--gold)"></span>Happiness</div>
+      <div class="value" id="hudHappy">50%</div>
+      <div class="happy-bar"><div class="happy-fill" id="happyFill"></div></div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <div>
+      <section class="city-card" aria-label="Live city map">
+        <div class="city-frame">
+          <canvas id="city" width="960" height="720"></canvas>
+          <div class="live-badge"><span class="live-dot"></span>LIVE CITY</div>
+          <div class="toast" id="toast" role="status"></div>
+        </div>
+        <div class="city-hint">
+          <span>🚗 <b>Cars</b> roads par chal rahi hain, red light par rukti hain</span>
+          <span>🚶 <b>Log</b> footpath par walk aur run kar rahe hain</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="side">
+      <section class="panel" aria-label="Build menu">
+        <h2>🏗️ Build Menu</h2>
+        <p class="hint">Button dabao, building city mein ban jayegi. Yehi costs tumhare C++ program wale hain.</p>
+        <div class="build-grid">
+          <button class="build-btn school" id="btnSchool" type="button">
+            <span class="count" id="countSchool">0</span>
+            <span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M12 5V2.5M12 2.5l3 1.2-3 1.2"/><rect x="10" y="15" width="4" height="6"/><circle cx="12" cy="11" r="1.8"/></svg></span>
+            <span class="name">Build School</span>
+            <span class="urdu">School banao · +80 log</span>
+            <span class="cost">$20,000</span>
+          </button>
+          <button class="build-btn hospital" id="btnHospital" type="button">
+            <span class="count" id="countHospital">0</span>
+            <span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="1"/><path d="M12 8v6M9 11h6"/><path d="M3 21h18"/></svg></span>
+            <span class="name">Build Hospital</span>
+            <span class="urdu">Hospital banao · +50 log</span>
+            <span class="cost">$30,000</span>
+          </button>
+          <button class="build-btn park" id="btnPark" type="button">
+            <span class="count" id="countPark">0</span>
+            <span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-6"/><circle cx="12" cy="8" r="5"/><circle cx="7.5" cy="12" r="3.2"/><circle cx="16.5" cy="12" r="3.2"/></svg></span>
+            <span class="name">Build Park</span>
+            <span class="urdu">Park banao · +60 log</span>
+            <span class="cost">$10,000</span>
+          </button>
+          <button class="build-btn road" id="btnRoad" type="button">
+            <span class="count" id="countRoad">0</span>
+            <span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21L10 3M18 21L14 3"/><path d="M12 18v-2.5M12 12.5V10M12 7V4.5"/></svg></span>
+            <span class="name">Build Road</span>
+            <span class="urdu">Road banao · +40 log, +1 car</span>
+            <span class="cost">$15,000</span>
+          </button>
+        </div>
+        <div class="row-btns">
+          <button class="big-btn next-day" id="nextDayBtn" type="button">☀️ Next Day<small>Tax milega — paisa ayega</small></button>
+          <button class="big-btn reset" id="resetBtn" type="button">↺ New City<small>Phir se shuru karo</small></button>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="City status">
+        <h2>📋 City Status</h2>
+        <p class="hint">Bilkul tumhare program ke <b>cityStatus()</b> jaisa.</p>
+        <div class="status-grid">
+          <div class="stat"><span class="sw" style="background:#22b573"></span><div><div class="k">Budget</div><div class="v" id="stBudget">$100,000</div></div></div>
+          <div class="stat"><span class="sw" style="background:#1d9bf0"></span><div><div class="k">Population</div><div class="v" id="stPop">500</div></div></div>
+          <div class="stat"><span class="sw" style="background:#ff8a1e"></span><div><div class="k">Schools</div><div class="v" id="stSchools">0</div></div></div>
+          <div class="stat"><span class="sw" style="background:#f0444c"></span><div><div class="k">Hospitals</div><div class="v" id="stHospitals">0</div></div></div>
+          <div class="stat"><span class="sw" style="background:#35c759"></span><div><div class="k">Parks</div><div class="v" id="stParks">0</div></div></div>
+          <div class="stat"><span class="sw" style="background:#5b6b82"></span><div><div class="k">Roads</div><div class="v" id="stRoads">0</div></div></div>
+        </div>
+        <div class="goal">
+          <h3>🏆 Mayor Mission</h3>
+          <ul>
+            <li id="goalSchool"><span class="box"></span>2 Schools</li>
+            <li id="goalHospital"><span class="box"></span>1 Hospital</li>
+            <li id="goalPark"><span class="box"></span>2 Parks</li>
+            <li id="goalRoad"><span class="box"></span>2 Roads</li>
+          </ul>
+          <p class="reward">Mission pura karo, <b>$20,000 Mayor Award</b> milega. Budget kam ho to Next Day se tax lo.</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="City log">
+        <h2>💻 City Log</h2>
+        <p class="hint">Program jo bolta hai, yahan likha ata hai.</p>
+        <div class="log" id="log" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel present" aria-label="How it works">
+    <h2>🎓 How It Works — Sir Ko Samjhao</h2>
+    <p class="hint">Ye game mere C++ program ki live shakal hai. Har button ek function hai, har building ek decision.</p>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="ic">🧮</div>
+        <h3>Variables — City Ka Data</h3>
+        <p>Program ki shuruaat mein global variables hain: <code>budget = 100000</code>, <code>population = 500</code>, aur <code>schools</code>, <code>hospitals</code>, <code>parks</code>, <code>roads</code> sab zero se start hote hain. Upar wale counters bilkul yehi variables hain.</p>
+      </div>
+      <div class="how-card">
+        <div class="ic">🏗️</div>
+        <h3>Functions — Har Kaam Alag</h3>
+        <p>Har building ka apna function hai: <code>buildSchool()</code>, <code>buildHospital()</code>, <code>buildPark()</code>, <code>buildRoad()</code>. Button dabana matlab function call karna — building city mein ban jati hai aur counter badh jata hai.</p>
+      </div>
+      <div class="how-card">
+        <div class="ic">🤔</div>
+        <h3>If-Else — Budget Check</h3>
+        <p>Function pehle check karta hai: <code>if (budget &gt;= 20000)</code> to paisa minus aur building ready. Warna <code>else</code> mein message ata hai: <b>"Not enough budget!"</b> — khud try karo, paisa khatam karke dekho.</p>
+      </div>
+      <div class="how-card">
+        <div class="ic">🔀</div>
+        <h3>Switch-Case — Menu Choice</h3>
+        <p><code>main()</code> mein <code>switch (choice)</code> user ki choice par sahi function chalata hai: 1 = School, 2 = Hospital, 3 = Park, 4 = Road, 5 = Status, 6 = Map, 7 = Exit. Ye buttons wahi menu hai.</p>
+      </div>
+      <div class="how-card">
+        <div class="ic">🔁</div>
+        <h3>Loops — Map Aur Menu</h3>
+        <p><code>do-while</code> loop menu ko bar bar dikhata hai jab tak user Exit na kare. Aur <code>cityMap()</code> mein <b>nested loop</b> (loop ke andar loop) 5×5 grid banata hai — upar wali live city usi nested-loop map se inspired hai, bas ab buildings rang-birangi aur asli lagti hain.</p>
+      </div>
+      <div class="how-card">
+        <div class="ic">🚗</div>
+        <h3>Live Animation — Wow Factor</h3>
+        <p>Cars roads par chalti hain, red light par rukti hain, log footpath par walk aur run karte hain. Ye <b>video nahi hai</b> — animation har second live chal rahi hai, bilkul real city ki tarah.</p>
+      </div>
+    </div>
+    <div class="say">
+      <h3>🎤 Presentation Mein Ye Bolo</h3>
+      <ol>
+        <li>"Sir, ye mera <b>Dream City</b> project hai — ek city building simulation, C++ mein likha hai."</li>
+        <li>"Is mein <b>functions, if-else, switch-case aur nested loops</b> use hue hain."</li>
+        <li>"Mayor ke paas <code>$100,000</code> budget hai. School, hospital, park, road — jo banao, budget se paisa kat-ta hai."</li>
+        <li>"Budget kam ho to program khud kehta hai: <b>Not enough budget!</b>"</li>
+        <li>"Aur ye city <b>live</b> hai — cars chal rahi hain, log ghoom rahe hain. Ye video nahi, real animation hai."</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="present" aria-label="C++ source code">
+    <details class="code-box" id="codeBox">
+      <summary>💻 View C++ Code <small>mera original program — tap karke kholo</small><span class="arrow">▼</span></summary>
+      <div class="code-tools">
+        <button class="copy-btn" id="copyCodeBtn" type="button">📋 Copy Code</button>
+      </div>
+      <div class="code-scroll">
+<pre><code id="cppCode">#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+// City Variables
+int budget = 100000;
+int population = 500;
+int schools = 0;
+int hospitals = 0;
+int parks = 0;
+int roads = 0;
+
+// Function: Show Menu
+void showMenu() {
+    cout &lt;&lt; "\n========== DREAM CITY ==========\n";
+    cout &lt;&lt; "1. Build School\n";
+    cout &lt;&lt; "2. Build Hospital\n";
+    cout &lt;&lt; "3. Build Park\n";
+    cout &lt;&lt; "4. Build Road\n";
+    cout &lt;&lt; "5. City Status\n";
+    cout &lt;&lt; "6. Show City Map\n";
+    cout &lt;&lt; "7. Exit\n";
+    cout &lt;&lt; "Budget: $" &lt;&lt; budget &lt;&lt; endl;
+    cout &lt;&lt; "Enter Choice: ";
+}
+
+// Function: Build School
+void buildSchool() {
+    if (budget &gt;= 20000) {
+        budget -= 20000;
+        schools++;
+        cout &lt;&lt; "School successfully built!\n";
+    }
+    else {
+        cout &lt;&lt; "Not enough budget!\n";
+    }
+}
+
+// Function: Build Hospital
+void buildHospital() {
+    if (budget &gt;= 30000) {
+        budget -= 30000;
+        hospitals++;
+        cout &lt;&lt; "Hospital successfully built!\n";
+    }
+    else {
+        cout &lt;&lt; "Not enough budget!\n";
+    }
+}
+
+// Function: Build Park
+void buildPark() {
+    if (budget &gt;= 10000) {
+        budget -= 10000;
+        parks++;
+        cout &lt;&lt; "Park successfully built!\n";
+    }
+    else {
+        cout &lt;&lt; "Not enough budget!\n";
+    }
+}
+
+// Function: Build Road
+void buildRoad() {
+    if (budget &gt;= 15000) {
+        budget -= 15000;
+        roads++;
+        cout &lt;&lt; "Road successfully built!\n";
+    }
+    else {
+        cout &lt;&lt; "Not enough budget!\n";
+    }
+}
+
+// Function: City Status
+void cityStatus() {
+    cout &lt;&lt; "\n======= CITY STATUS =======\n";
+    cout &lt;&lt; "Budget: $" &lt;&lt; budget &lt;&lt; endl;
+    cout &lt;&lt; "Population: " &lt;&lt; population &lt;&lt; endl;
+    cout &lt;&lt; "Schools: " &lt;&lt; schools &lt;&lt; endl;
+    cout &lt;&lt; "Hospitals: " &lt;&lt; hospitals &lt;&lt; endl;
+    cout &lt;&lt; "Parks: " &lt;&lt; parks &lt;&lt; endl;
+    cout &lt;&lt; "Roads: " &lt;&lt; roads &lt;&lt; endl;
+}
+
+// Function: City Map (Nested Loop)
+void cityMap() {
+    cout &lt;&lt; "\n======= CITY MAP =======\n";
+
+    for (int i = 1; i &lt;= 5; i++) {
+        for (int j = 1; j &lt;= 5; j++) {
+            if (i == 1 &amp;&amp; j == 1)
+                cout &lt;&lt; "[S] ";
+            else if (i == 2 &amp;&amp; j == 2)
+                cout &lt;&lt; "[H] ";
+            else if (i == 3 &amp;&amp; j == 3)
+                cout &lt;&lt; "[P] ";
+            else
+                cout &lt;&lt; "[R] ";
+        }
+        cout &lt;&lt; endl;
+    }
+}
+
+// Main Function
+int main() {
+    int choice;
+
+    do {
+        showMenu();
+        cin &gt;&gt; choice;
+
+        switch (choice) {
+            case 1:
+                buildSchool();
+                break;
+
+            case 2:
+                buildHospital();
+                break;
+
+            case 3:
+                buildPark();
+                break;
+
+            case 4:
+                buildRoad();
+                break;
+
+            case 5:
+                cityStatus();
+                break;
+
+            case 6:
+                cityMap();
+                break;
+
+            case 7:
+                cout &lt;&lt; "Thank you, Mayor!\n";
+                break;
+
+            default:
+                cout &lt;&lt; "Invalid choice!\n";
+        }
+
+    } while (choice != 7);
+
+    return 0;
+}</code></pre>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <b>Dream City — City Building Simulation</b><br>
+    Made by <span class="name">ZAIN ALI</span> · BSCS, AIOU<br>
+    <span class="name">ZAIN DEVELOPER</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ============ state: exactly the C++ program's variables ============ */
+var COST = { school:20000, hospital:30000, park:10000, road:15000 };
+var POP_GAIN = { school:80, hospital:50, park:60, road:40 };
+var NAME = { school:"School", hospital:"Hospital", park:"Park", road:"Road" };
+var state, plots, cars, people, particles, floaters, simTime, night, paused, soundOn, missionDone;
+
+var W = 960, H = 720;
+var COLS = 4, ROWS = 3, MARGIN = 16, ROAD_W = 56;
+var BW = (W - MARGIN*2 - (COLS-1)*ROAD_W) / COLS;   /* 190 */
+var BH = (H - MARGIN*2 - (ROWS-1)*ROAD_W) / ROWS;   /* 192 */
+var vRoads = [], hRoads = [];                        /* road center lines */
+for (var i=0;i<COLS-1;i++) vRoads.push(MARGIN + BW + ROAD_W/2 + i*(BW+ROAD_W));
+for (var j=0;j<ROWS-1;j++) hRoads.push(MARGIN + BH + ROAD_W/2 + j*(BH+ROAD_W));
+
+function plotRect(idx){
+  var c = idx % COLS, r = Math.floor(idx / COLS);
+  return { x: MARGIN + c*(BW+ROAD_W), y: MARGIN + r*(BH+ROAD_W), w: BW, h: BH };
+}
+function rand(a,b){ return a + Math.random()*(b-a); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function money(n){ return "$" + n.toLocaleString("en-US"); }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+/* ============ canvas setup ============ */
+var canvas = document.getElementById("city");
+var ctx = canvas.getContext("2d");
+function fitCanvas(){
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+fitCanvas();
+window.addEventListener("resize", fitCanvas);
+
+/* ============ sound (WebAudio, starts on first tap) ============ */
+var audioCtx = null;
+function beep(freq, dur, type, vol, delay){
+  if (!soundOn) return;
+  try{
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay || 0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur);
+  }catch(e){}
+}
+function sndBuild(){ beep(523,.14,"triangle",.14,0); beep(659,.14,"triangle",.14,.09); beep(784,.22,"triangle",.16,.18); }
+function sndError(){ beep(160,.25,"square",.07,0); beep(130,.3,"square",.07,.12); }
+function sndCoin(){ beep(988,.1,"square",.06,0); beep(1319,.24,"square",.06,.08); }
+function sndHonk(){ beep(392,.16,"square",.05,0); beep(392,.22,"square",.05,.2); }
+function sndWin(){ [523,659,784,1047,784,1047].forEach(function(f,k){ beep(f,.22,"triangle",.15,k*.13); }); }
+
+/* ============ city life: cars & people ============ */
+var CAR_COLORS = ["#f0444c","#1d9bf0","#ffd93b","#ff8a1e","#9b5de5","#00c2a8","#ff5d8f","#ffffff","#35c759","#ff6b35"];
+var SHIRTS = ["#f0444c","#1d9bf0","#ffd93b","#22b573","#9b5de5","#ff8a1e","#ff5d8f","#00b4d8","#ffffff","#3a506b"];
+var SKINS = ["#f2c79b","#e0a878","#c68642","#8d5524","#ffdbac"];
+var PANTS = ["#2e3d55","#5b3a8e","#8a5a2b","#1668c9","#444","#7a1f2b"];
+
+function spawnCar(){
+  var horiz = Math.random() < 0.5;
+  var dir = Math.random() < 0.5 ? 1 : -1;
+  var line = horiz ? pick(hRoads) : pick(vRoads);
+  var car = {
+    horiz: horiz, dir: dir, line: line,
+    pos: horiz ? rand(30, W-30) : rand(30, H-30),
+    speed: 0, cruise: rand(78, 128),
+    color: pick(CAR_COLORS), angle: 0, targetAngle: 0,
+    truck: Math.random() < 0.16, turnCooldown: 0
+  };
+  car.x = car.horiz ? car.pos : car.line + (car.dir > 0 ? -14 : 14);
+  car.y = car.horiz ? car.line + (car.dir > 0 ? 14 : -14) : car.pos;
+  car.angle = car.targetAngle = car.horiz ? (car.dir > 0 ? 0 : Math.PI) : (car.dir > 0 ? Math.PI/2 : -Math.PI/2);
+  return car;
+}
+function spawnPerson(){
+  var horiz = Math.random() < 0.5;
+  var dir = Math.random() < 0.5 ? 1 : -1;
+  var runner = Math.random() < 0.3;
+  return {
+    horiz: horiz, dir: dir,
+    line: horiz ? pick(hRoads) : pick(vRoads),
+    side: Math.random() < 0.5 ? -36 : 36,
+    pos: horiz ? rand(20, W-20) : rand(20, H-20),
+    speed: runner ? rand(52, 72) : rand(26, 42),
+    runner: runner, phase: rand(0, Math.PI*2),
+    shirt: pick(SHIRTS), skin: pick(SKINS), pants: pick(PANTS),
+    scale: rand(0.82, 1.08), turnCooldown: 0, x:0, y:0
+  };
+}
+
+function resetCity(announce){
+  state = { budget:100000, population:500, schools:0, hospitals:0, parks:0, roads:0, day:1 };
+  plots = [];
+  for (var k=0;k<COLS*ROWS;k++) plots.push({ type:null, builtAt:-9, seed:Math.random()*1000 });
+  cars = []; for (var c=0;c<10;c++) cars.push(spawnCar());
+  people = []; for (var p=0;p<20;p++) people.push(spawnPerson());
+  particles = []; floaters = [];
+  missionDone = false;
+  document.getElementById("log").innerHTML = "";
+  logLine("========== DREAM CITY ==========", "gold");
+  logLine("Welcome, Mayor! Budget: $100,000 · Population: 500");
+  logLine("Build karo — cars aur log live chal rahe hain.", "dim");
+  updateHUD();
+  if (announce) toast("New city ready hai, Mayor! 🏙️", "good");
+}
+
+/* ============ HUD / log / toast ============ */
+var $ = function(id){ return document.getElementById(id); };
+function happiness(){
+  return clamp(Math.round(42 + state.parks*9 + state.schools*7 + state.hospitals*8 + state.roads*4), 5, 100);
+}
+function updateHUD(){
+  $("hudBudget").textContent = money(state.budget);
+  $("budgetCard").classList.toggle("low", state.budget < 10000);
+  $("hudPop").textContent = state.population.toLocaleString("en-US");
+  var hp = happiness();
+  $("hudHappy").textContent = hp + "%";
+  $("happyFill").style.width = hp + "%";
+  $("dayBadge").textContent = "DAY " + state.day;
+  $("stBudget").textContent = money(state.budget);
+  $("stPop").textContent = state.population.toLocaleString("en-US");
+  $("stSchools").textContent = state.schools;
+  $("stHospitals").textContent = state.hospitals;
+  $("stParks").textContent = state.parks;
+  $("stRoads").textContent = state.roads;
+  $("countSchool").textContent = state.schools;
+  $("countHospital").textContent = state.hospitals;
+  $("countPark").textContent = state.parks;
+  $("countRoad").textContent = state.roads;
+  var map = { school:"btnSchool", hospital:"btnHospital", park:"btnPark", road:"btnRoad" };
+  for (var key in map) $(map[key]).classList.toggle("cant", state.budget < COST[key]);
+  setGoal("goalSchool", state.schools >= 2);
+  setGoal("goalHospital", state.hospitals >= 1);
+  setGoal("goalPark", state.parks >= 2);
+  setGoal("goalRoad", state.roads >= 2);
+}
+function setGoal(id, done){
+  var el = $(id);
+  el.classList.toggle("done", done);
+  el.querySelector(".box").textContent = done ? "✓" : "";
+}
+function logLine(text, cls){
+  var log = $("log");
+  var div = document.createElement("div");
+  if (cls) div.className = cls;
+  div.textContent = text;
+  log.appendChild(div);
+  while (log.children.length > 40) log.removeChild(log.firstChild);
+  log.scrollTop = log.scrollHeight;
+}
+var toastTimer = null;
+function toast(msg, kind){
+  var t = $("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (kind ? " " + kind : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = "toast"; }, 2600);
+}
+
+/* ============ building ============ */
+function burst(x, y, colors, n){
+  for (var i=0;i<(n||36);i++){
+    var a = rand(0, Math.PI*2), sp = rand(40, 190);
+    particles.push({ x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 70,
+      life:0, max:rand(.7,1.3), size:rand(3,7), color:pick(colors),
+      rot:rand(0,6), vr:rand(-6,6), rect:Math.random()<.6 });
+  }
+}
+function build(type, btn){
+  var cost = COST[type];
+  if (state.budget < cost){
+    logLine("Not enough budget! " + NAME[type] + " ke liye " + money(cost) + " chahiye.", "warn");
+    toast("Not enough budget! 😟 Next Day se tax lo.", "bad");
+    btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
+    sndError();
+    return;
+  }
+  var empty = [];
+  plots.forEach(function(p, idx){ if (!p.type) empty.push(idx); });
+  if (!empty.length){
+    logLine("City full ho gayi! Koi empty plot nahi bacha.", "warn");
+    toast("City full hai, Mayor! 🏙️ New City se phir banao.", "bad");
+    sndError();
+    return;
+  }
+  state.budget -= cost;
+  state[type + "s"] = (state[type + "s"] || 0) + 1;
+  state.population += POP_GAIN[type];
+  var idx = pick(empty);
+  plots[idx].type = type;
+  plots[idx].builtAt = simTime;
+  var r = plotRect(idx);
+  burst(r.x + r.w/2, r.y + r.h/2, ["#ffd93b","#ff8a1e","#35c759","#1d9bf0","#ff5d8f"], 42);
+  floaters.push({ x:r.x + r.w/2, y:r.y + 26, text:"+" + POP_GAIN[type] + " log 👥", life:0, color:"#0a6e3e" });
+  floaters.push({ x:r.x + r.w/2, y:r.y + 52, text:"-" + money(cost), life:0, color:"#c21825" });
+  if (type === "road" && cars.length < 22) cars.push(spawnCar());
+  if (people.length < 34) people.push(spawnPerson());
+  logLine(NAME[type] + " successfully built! Budget: " + money(state.budget) + " · Population: " + state.population);
+  toast(NAME[type] + " successfully built! 🎉", "good");
+  sndBuild();
+  updateHUD();
+  checkMission();
+}
+function checkMission(){
+  if (missionDone) return;
+  if (state.schools >= 2 && state.hospitals >= 1 && state.parks >= 2 && state.roads >= 2){
+    missionDone = true;
+    state.budget += 20000;
+    logLine("🏆 MAYOR MISSION COMPLETE! Award: +$20,000", "gold");
+    toast("🏆 Mission complete! +$20,000 Mayor Award!", "good");
+    sndWin();
+    for (var i=0;i<5;i++) burst(rand(120,W-120), rand(90,H-160),
+      ["#ffd93b","#ff5d8f","#35c759","#1d9bf0","#9b5de5"], 40);
+    updateHUD();
+  }
+}
+function nextDay(){
+  state.day++;
+  var tax = Math.round(state.population * 15);
+  state.budget += tax;
+  var arrived = 0;
+  if (happiness() >= 60){
+    arrived = Math.round(rand(12, 34));
+    state.population += arrived;
+  }
+  logLine("☀️ Day " + state.day + " — Tax collected: +" + money(tax) +
+    (arrived ? " · " + arrived + " naye log aye!" : " · Happiness badhao, log ayenge."));
+  toast("Day " + state.day + " ☀️ Tax +" + money(tax), "good");
+  floaters.push({ x:W/2, y:64, text:"+" + money(tax) + " tax 💰", life:0, color:"#8a5a00" });
+  sndCoin();
+  if (Math.random() < 0.35) setTimeout(sndHonk, 500);
+  updateHUD();
+}
+
+/* ============ drawing helpers ============ */
+function rr(x,y,w,h,r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function circle(x,y,r){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); }
+function tree(x,y,s,seed){
+  var sway = Math.sin(simTime*1.6 + seed) * 1.6;
+  ctx.fillStyle = "rgba(0,0,0,.16)";
+  ctx.beginPath(); ctx.ellipse(x+3,y+4,11*s,4.5*s,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#8a5a2b";
+  ctx.fillRect(x-2*s, y-6*s, 4*s, 9*s);
+  var greens = night ? ["#1e6b3a","#27854a","#2f9e57"] : ["#2f9e44","#37b24d","#51cf66"];
+  ctx.fillStyle = greens[0]; circle(x+sway, y-13*s, 11*s); ctx.fill();
+  ctx.fillStyle = greens[1]; circle(x-8*s+sway, y-7*s, 8*s); ctx.fill();
+  ctx.fillStyle = greens[2]; circle(x+8*s+sway, y-7*s, 8*s); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.28)"; circle(x-3*s+sway, y-16*s, 3.4*s); ctx.fill();
+}
+function signBand(x,y,w,text,bg){
+  ctx.fillStyle = bg; rr(x,y,w,21,6); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.font = "700 13px Fredoka, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(text, x+w/2, y+11);
+}
+function windows(x,y,cols,rows,gx,gy,ww,wh){
+  for (var c=0;c<cols;c++) for (var r=0;r<rows;r++){
+    var lit = night && ((c*7 + r*13) % 3 !== 0);
+    ctx.fillStyle = lit ? "#ffd93b" : "#aee3ff";
+    rr(x + c*gx, y + r*gy, ww, wh, 2.5); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.5)";
+    ctx.fillRect(x + c*gx + 2, y + r*gy + 2, ww*0.38, 3);
+  }
+}
+
+/* ============ plot painters ============ */
+function drawEmpty(r, p){
+  ctx.fillStyle = night ? "#3d7a3a" : "#8ede6b";
+  rr(r.x, r.y, r.w, r.h, 12); ctx.fill();
+  ctx.save(); rr(r.x, r.y, r.w, r.h, 12); ctx.clip();
+  ctx.fillStyle = night ? "rgba(255,255,255,.05)" : "rgba(255,255,255,.16)";
+  for (var i=0;i<6;i++) if (i%2===0) ctx.fillRect(r.x + i*r.w/6, r.y, r.w/6, r.h);
+  ctx.restore();
+  ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 2.5;
+  ctx.setLineDash([8,7]); rr(r.x+9, r.y+9, r.w-18, r.h-18, 9); ctx.stroke(); ctx.setLineDash([]);
+  tree(r.x+30, r.y+42, .95, p.seed);
+  tree(r.x+r.w-30, r.y+r.h-30, .8, p.seed+3);
+  var cols = ["#ff5d8f","#ffd93b","#ffffff","#ff8a1e"];
+  for (var f=0;f<9;f++){
+    var fx = r.x + 22 + ((p.seed*13 + f*47) % (r.w-44));
+    var fy = r.y + 24 + ((p.seed*29 + f*61) % (r.h-48));
+    ctx.fillStyle = cols[f%4]; circle(fx, fy, 3); ctx.fill();
+  }
+  ctx.fillStyle = "rgba(23,50,79,.78)"; rr(r.x+r.w/2-42, r.y+r.h/2-13, 84, 26, 8); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.font = "700 13px Fredoka, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("EMPTY PLOT", r.x+r.w/2, r.y+r.h/2+1);
+}
+function lawnBase(r, color){
+  ctx.fillStyle = color; rr(r.x, r.y, r.w, r.h, 12); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 2;
+  rr(r.x+1, r.y+1, r.w-2, r.h-2, 12); ctx.stroke();
+}
+function drawSchool(r, p){
+  lawnBase(r, night ? "#3d7a3a" : "#7ed957");
+  /* playground */
+  ctx.fillStyle = "#ffd9a0"; rr(r.x+10, r.y+r.h-52, 62, 42, 9); ctx.fill();
+  ctx.strokeStyle = "#f0444c"; ctx.lineWidth = 4; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(r.x+22, r.y+r.h-18); ctx.lineTo(r.x+38, r.y+r.h-44);
+  ctx.lineTo(r.x+60, r.y+r.h-18); ctx.stroke();
+  /* building */
+  var bx = r.x+34, by = r.y+42, bw = r.w-68, bh = 96;
+  ctx.fillStyle = "rgba(0,0,0,.18)"; rr(bx+5, by+8, bw, bh, 8); ctx.fill();
+  ctx.fillStyle = night ? "#e8d9b8" : "#fff3d6"; rr(bx, by, bw, bh, 8); ctx.fill();
+  ctx.fillStyle = "#f06414";
+  ctx.beginPath();
+  ctx.moveTo(bx-9, by+4); ctx.lineTo(bx+bw/2, by-30); ctx.lineTo(bx+bw+9, by+4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#ff8a1e";
+  ctx.beginPath();
+  ctx.moveTo(bx-9, by+4); ctx.lineTo(bx+bw/2, by-30); ctx.lineTo(bx+bw/2, by+4); ctx.closePath(); ctx.fill();
+  /* flag */
+  var wave = Math.sin(simTime*6 + p.seed) * 3;
+  ctx.strokeStyle = "#5b6b82"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(bx+bw/2, by-28); ctx.lineTo(bx+bw/2, by-52); ctx.stroke();
+  ctx.fillStyle = "#22b573";
+  ctx.beginPath();
+  ctx.moveTo(bx+bw/2, by-52);
+  ctx.quadraticCurveTo(bx+bw/2+13, by-52+wave, bx+bw/2+25, by-46+wave);
+  ctx.quadraticCurveTo(bx+bw/2+13, by-41+wave, bx+bw/2, by-40);
+  ctx.closePath(); ctx.fill();
+  /* clock */
+  ctx.fillStyle = "#fff"; circle(bx+bw/2, by+22, 12); ctx.fill();
+  ctx.strokeStyle = "#17324f"; ctx.lineWidth = 2.5; circle(bx+bw/2, by+22, 12); ctx.stroke();
+  var ang = simTime * 0.5;
+  ctx.beginPath(); ctx.moveTo(bx+bw/2, by+22);
+  ctx.lineTo(bx+bw/2 + Math.cos(ang)*8, by+22 + Math.sin(ang)*8); ctx.stroke();
+  windows(bx+13, by+14, 2, 2, 30, 32, 19, 22);
+  windows(bx+bw-55, by+14, 2, 2, 30, 32, 19, 22);
+  ctx.fillStyle = "#8a5a2b"; rr(bx+bw/2-13, by+bh-38, 26, 38, 5); ctx.fill();
+  ctx.fillStyle = "#ffd93b"; circle(bx+bw/2+7, by+bh-19, 2.6); ctx.fill();
+  signBand(r.x+r.w/2-46, r.y+r.h-30, 92, "SCHOOL", "#f06414");
+  tree(r.x+22, r.y+34, .9, p.seed);
+  tree(r.x+r.w-22, r.y+34, .9, p.seed+5);
+  tree(r.x+r.w-24, r.y+r.h-34, .8, p.seed+8);
+}
+function drawHospital(r, p){
+  lawnBase(r, night ? "#35705e" : "#6fd3a7");
+  var bx = r.x+42, by = r.y+16, bw = r.w-84, bh = 128;
+  ctx.fillStyle = "rgba(0,0,0,.18)"; rr(bx+5, by+8, bw, bh, 9); ctx.fill();
+  ctx.fillStyle = night ? "#dbe9f5" : "#ffffff"; rr(bx, by, bw, bh, 9); ctx.fill();
+  ctx.fillStyle = "#1668c9"; rr(bx, by, bw, 20, 9); ctx.fill();
+  ctx.fillRect(bx, by+11, bw, 9);
+  ctx.fillStyle = "#fff"; ctx.font = "700 13px Fredoka, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("HOSPITAL", bx+bw/2, by+11);
+  /* big cross */
+  var cx = bx+bw/2, cy = by+48;
+  ctx.fillStyle = "#fff"; circle(cx, cy, 21); ctx.fill();
+  ctx.strokeStyle = "#f0444c"; ctx.lineWidth = 3; circle(cx, cy, 21); ctx.stroke();
+  ctx.fillStyle = "#f0444c";
+  ctx.fillRect(cx-5, cy-14, 10, 28); ctx.fillRect(cx-14, cy-5, 28, 10);
+  windows(bx+12, by+82, 4, 1, 26, 30, 17, 20);
+  ctx.fillStyle = "#1d9bf0"; rr(bx+bw/2-16, by+bh-26, 32, 26, 4); ctx.fill();
+  /* ambulance */
+  var ax = r.x+16, ay = r.y+r.h-40;
+  ctx.fillStyle = "rgba(0,0,0,.2)"; rr(ax+2, ay+16, 58, 8, 4); ctx.fill();
+  ctx.fillStyle = "#fff"; rr(ax, ay, 44, 20, 5); ctx.fill();
+  ctx.fillStyle = "#f0444c"; ctx.fillRect(ax+2, ay+13, 56, 4);
+  ctx.fillStyle = "#fff"; rr(ax+42, ay+5, 18, 15, 5); ctx.fill();
+  ctx.fillStyle = "#aee3ff"; rr(ax+48, ay+7, 9, 7, 2); ctx.fill();
+  ctx.fillStyle = "#f0444c";
+  ctx.fillRect(ax+19, ay+4, 5, 11); ctx.fillRect(ax+16, ay+7, 11, 5);
+  var blink = Math.sin(simTime*9) > 0;
+  ctx.fillStyle = blink ? "#ff3b47" : "#7a1220"; circle(ax+22, ay-2, 4); ctx.fill();
+  ctx.fillStyle = blink ? "#7a1220" : "#1d9bf0"; circle(ax+32, ay-2, 4); ctx.fill();
+  ctx.fillStyle = "#222";
+  circle(ax+13, ay+21, 5.5); ctx.fill(); circle(ax+47, ay+21, 5.5); ctx.fill();
+  ctx.fillStyle = "#cfd8e3";
+  circle(ax+13, ay+21, 2.4); ctx.fill(); circle(ax+47, ay+21, 2.4); ctx.fill();
+  tree(r.x+24, r.y+36, .95, p.seed);
+  tree(r.x+r.w-24, r.y+36, .95, p.seed+4);
+  tree(r.x+r.w-26, r.y+r.h-30, .8, p.seed+7);
+}
+function drawPark(r, p){
+  lawnBase(r, night ? "#2e6b34" : "#57cc5e");
+  ctx.save(); rr(r.x, r.y, r.w, r.h, 12); ctx.clip();
+  ctx.fillStyle = night ? "rgba(255,255,255,.04)" : "rgba(255,255,255,.13)";
+  for (var i=0;i<6;i++) if (i%2===0) ctx.fillRect(r.x, r.y + i*r.h/6, r.w, r.h/6);
+  /* winding path */
+  ctx.strokeStyle = "#f2ddae"; ctx.lineWidth = 17; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(r.x-6, r.y+r.h-34);
+  ctx.bezierCurveTo(r.x+r.w*.35, r.y+r.h-90, r.x+r.w*.55, r.y+80, r.x+r.w+6, r.y+36);
+  ctx.stroke();
+  /* pond + fountain */
+  var px = r.x+r.w-56, py = r.y+r.h-52;
+  ctx.fillStyle = "#4fc3f7";
+  ctx.beginPath(); ctx.ellipse(px, py, 42, 27, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#8fdcff";
+  ctx.beginPath(); ctx.ellipse(px-8, py-6, 26, 15, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2.5;
+  for (var s=-1;s<=1;s++){
+    var fh = 20 + Math.sin(simTime*5 + s*2) * 4;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.quadraticCurveTo(px + s*13, py - fh, px + s*21, py + 4);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#fff"; circle(px, py-3, 4); ctx.fill();
+  ctx.restore();
+  tree(r.x+34, r.y+42, 1.15, p.seed);
+  tree(r.x+78, r.y+30, .9, p.seed+2);
+  tree(r.x+r.w-34, r.y+40, 1.05, p.seed+4);
+  tree(r.x+30, r.y+r.h-40, 1, p.seed+6);
+  tree(r.x+92, r.y+r.h-30, .85, p.seed+8);
+  tree(r.x+r.w/2+8, r.y+66, .8, p.seed+10);
+  var cols = ["#ff5d8f","#ffd93b","#ffffff","#c77dff"];
+  for (var f=0;f<14;f++){
+    var fx = r.x + 16 + ((p.seed*17 + f*53) % (r.w-32));
+    var fy = r.y + 16 + ((p.seed*31 + f*71) % (r.h-32));
+    ctx.fillStyle = cols[f%4]; circle(fx, fy, 3.2); ctx.fill();
+    ctx.fillStyle = "#fff"; circle(fx, fy, 1.2); ctx.fill();
+  }
+  /* bench */
+  ctx.fillStyle = "#8a5a2b";
+  ctx.fillRect(r.x+52, r.y+r.h-70, 34, 5);
+  ctx.fillRect(r.x+52, r.y+r.h-62, 34, 5);
+  ctx.fillRect(r.x+55, r.y+r.h-57, 4, 8); ctx.fillRect(r.x+79, r.y+r.h-57, 4, 8);
+  signBand(r.x+12, r.y+12, 66, "PARK", "#149a5b");
+}
+function drawRoadPlot(r, p){
+  lawnBase(r, night ? "#3d7a3a" : "#7ed957");
+  var ry = r.y + r.h/2 - 27;
+  ctx.fillStyle = "#cfd8e3"; ctx.fillRect(r.x, ry-7, r.w, 68);
+  ctx.fillStyle = night ? "#2c3648" : "#3d4a61"; ctx.fillRect(r.x, ry, r.w, 54);
+  /* moving dashes */
+  ctx.fillStyle = "#ffd93b";
+  var off = (simTime * 60 + p.seed) % 44;
+  for (var x = r.x - 44 + off; x < r.x + r.w; x += 44) ctx.fillRect(x, ry+25, 24, 4.5);
+  /* zebra */
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  for (var z=0;z<5;z++) ctx.fillRect(r.x+r.w-34, ry+5+z*10.5, 20, 6);
+  /* streetlights */
+  [r.x+34, r.x+r.w-58].forEach(function(lx, k){
+    ctx.strokeStyle = "#5b6b82"; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(lx, ry-8); ctx.lineTo(lx, ry-30); ctx.lineTo(lx+13, ry-30); ctx.stroke();
+    ctx.fillStyle = night ? "#ffd93b" : "#e8eef5"; circle(lx+15, ry-29, 5); ctx.fill();
+    if (night){
+      var g = ctx.createRadialGradient(lx+15, ry-29, 2, lx+15, ry-29, 42);
+      g.addColorStop(0, "rgba(255,217,59,.5)"); g.addColorStop(1, "rgba(255,217,59,0)");
+      ctx.fillStyle = g; circle(lx+15, ry-29, 42); ctx.fill();
+    }
+  });
+  /* a car driving across this road, looping */
+  var span = r.w + 90;
+  var cxp = r.x - 45 + ((simTime * 95 + p.seed * 7) % span);
+  drawCarShape(cxp, ry + 40, 0, pickSeedColor(p.seed), false);
+  var cxp2 = r.x + r.w + 45 - ((simTime * 78 + p.seed * 13) % span);
+  drawCarShape(cxp2, ry + 14, Math.PI, pickSeedColor(p.seed + 40), false);
+  tree(r.x+30, r.y+34, .95, p.seed);
+  tree(r.x+r.w-30, r.y+34, .9, p.seed+3);
+  tree(r.x+34, r.y+r.h-28, .85, p.seed+6);
+  tree(r.x+r.w-34, r.y+r.h-28, .95, p.seed+9);
+  signBand(r.x+r.w/2-40, r.y+10, 80, "ROAD", "#2e3d55");
+}
+function pickSeedColor(seed){
+  return CAR_COLORS[Math.abs(Math.floor(seed)) % CAR_COLORS.length];
+}
+
+/* ============ roads, cars, people ============ */
+function lightState(){
+  var ph = simTime % 8;
+  return {
+    horiz: ph < 3.2 ? "green" : (ph < 3.8 ? "yellow" : "red"),
+    vert:  ph >= 4 && ph < 7.2 ? "green" : (ph >= 7.2 && ph < 7.8 ? "yellow" : "red")
+  };
+}
+function drawRoads(){
+  /* base ground */
+  ctx.fillStyle = night ? "#2f6132" : "#69c24a";
+  ctx.fillRect(0, 0, W, H);
+  /* sidewalks + asphalt */
+  vRoads.forEach(function(x){
+    ctx.fillStyle = night ? "#9aa7b8" : "#d7dee8";
+    ctx.fillRect(x-ROAD_W/2-7, 0, ROAD_W+14, H);
+    ctx.fillStyle = night ? "#2c3648" : "#3d4a61";
+    ctx.fillRect(x-ROAD_W/2, 0, ROAD_W, H);
+  });
+  hRoads.forEach(function(y){
+    ctx.fillStyle = night ? "#9aa7b8" : "#d7dee8";
+    ctx.fillRect(0, y-ROAD_W/2-7, W, ROAD_W+14);
+    ctx.fillStyle = night ? "#2c3648" : "#3d4a61";
+    ctx.fillRect(0, y-ROAD_W/2, W, ROAD_W);
+  });
+  /* edge lines */
+  ctx.fillStyle = "rgba(255,255,255,.55)";
+  vRoads.forEach(function(x){
+    ctx.fillRect(x-ROAD_W/2+3, 0, 2.5, H); ctx.fillRect(x+ROAD_W/2-5.5, 0, 2.5, H);
+  });
+  hRoads.forEach(function(y){
+    ctx.fillRect(0, y-ROAD_W/2+3, W, 2.5); ctx.fillRect(0, y+ROAD_W/2-5.5, W, 2.5);
+  });
+  /* center dashes */
+  ctx.fillStyle = "#ffd93b";
+  vRoads.forEach(function(x){
+    for (var y=8; y<H; y+=42){
+      if (hRoads.some(function(hy){ return Math.abs(y+11-hy) < ROAD_W/2+8; })) continue;
+      ctx.fillRect(x-2, y, 4, 22);
+    }
+  });
+  hRoads.forEach(function(y){
+    for (var x=8; x<W; x+=42){
+      if (vRoads.some(function(vx){ return Math.abs(x+11-vx) < ROAD_W/2+8; })) continue;
+      ctx.fillRect(x, y-2, 22, 4);
+    }
+  });
+  /* zebra crossings + traffic lights */
+  var lights = lightState();
+  vRoads.forEach(function(x){
+    hRoads.forEach(function(y){
+      ctx.fillStyle = "rgba(255,255,255,.85)";
+      for (var s=0;s<5;s++){
+        ctx.fillRect(x-ROAD_W/2+5+s*10.5, y-ROAD_W/2-17, 6, 13);
+        ctx.fillRect(x-ROAD_W/2+5+s*10.5, y+ROAD_W/2+4, 6, 13);
+        ctx.fillRect(x-ROAD_W/2-17, y-ROAD_W/2+5+s*10.5, 13, 6);
+        ctx.fillRect(x+ROAD_W/2+4, y-ROAD_W/2+5+s*10.5, 13, 6);
+      }
+      drawTrafficLight(x+ROAD_W/2+13, y-ROAD_W/2-13, lights.vert);
+      drawTrafficLight(x-ROAD_W/2-13, y+ROAD_W/2+13, lights.horiz);
+    });
+  });
+}
+function drawTrafficLight(x, y, stateName){
+  ctx.fillStyle = "rgba(0,0,0,.25)"; circle(x+2, y+3, 10); ctx.fill();
+  ctx.fillStyle = "#1c2735"; rr(x-8, y-15, 16, 30, 5); ctx.fill();
+  var cols = { red:"#ff3b47", yellow:"#ffd93b", green:"#2ee66b" };
+  ["red","yellow","green"].forEach(function(name, i){
+    ctx.fillStyle = stateName === name ? cols[name] : "rgba(255,255,255,.16)";
+    circle(x, y-9+i*9, 3.6); ctx.fill();
+    if (stateName === name){
+      ctx.globalAlpha = .3; circle(x, y-9+i*9, 7); ctx.fill(); ctx.globalAlpha = 1;
+    }
+  });
+}
+function drawCarShape(x, y, angle, color, truck){
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(angle);
+  var L = truck ? 54 : 40, Wd = truck ? 21 : 20;
+  ctx.fillStyle = "rgba(0,0,0,.28)";
+  rr(-L/2+2, -Wd/2+4, L, Wd, 8); ctx.fill();
+  if (night){
+    var g = ctx.createRadialGradient(L/2+16, 0, 2, L/2+16, 0, 46);
+    g.addColorStop(0, "rgba(255,240,170,.55)"); g.addColorStop(1, "rgba(255,240,170,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(L/2+18, 0, 34, 17, 0, 0, Math.PI*2); ctx.fill();
+  }
+  /* wheels */
+  ctx.fillStyle = "#151a22";
+  [[-L/2+7,-Wd/2-1.5],[L/2-13,-Wd/2-1.5],[-L/2+7,Wd/2-3.5],[L/2-13,Wd/2-3.5]].forEach(function(w){
+    rr(w[0], w[1], 9, 5, 2); ctx.fill();
+  });
+  /* body */
+  ctx.fillStyle = color; rr(-L/2, -Wd/2, L, Wd, 8); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.35)"; rr(-L/2+3, -Wd/2+2.5, L-6, 4.5, 3); ctx.fill();
+  if (truck){
+    ctx.fillStyle = "#f4f7fa"; rr(-L/2+3, -Wd/2+2, L-24, Wd-4, 4); ctx.fill();
+    ctx.fillStyle = color; rr(L/2-19, -Wd/2+1.5, 17, Wd-3, 5); ctx.fill();
+    ctx.fillStyle = "#bfe9ff"; rr(L/2-13, -Wd/2+4, 8, Wd-8, 3); ctx.fill();
+  } else {
+    ctx.fillStyle = "#22314a"; rr(-11, -Wd/2+3, 21, Wd-6, 6); ctx.fill();
+    ctx.fillStyle = "#aee3ff"; rr(4, -Wd/2+4.5, 7, Wd-9, 3); ctx.fill();
+    ctx.fillStyle = "#7cc7ea"; rr(-10, -Wd/2+4.5, 5, Wd-9, 3); ctx.fill();
+    ctx.fillStyle = color; rr(-4, -Wd/2+4, 7, Wd-8, 3); ctx.fill();
+  }
+  /* lights */
+  ctx.fillStyle = night ? "#fff3b0" : "#fff8d6";
+  circle(L/2-2, -Wd/2+4.5, 2.8); ctx.fill();
+  circle(L/2-2, Wd/2-4.5, 2.8); ctx.fill();
+  ctx.fillStyle = "#ff3b47";
+  circle(-L/2+2, -Wd/2+4.5, 2.6); ctx.fill();
+  circle(-L/2+2, Wd/2-4.5, 2.6); ctx.fill();
+  ctx.restore();
+}
+function updateCars(dt){
+  var lights = lightState();
+  cars.forEach(function(car){
+    car.turnCooldown -= dt;
+    var myLight = car.horiz ? lights.horiz : lights.vert;
+    var target = car.cruise;
+    /* stop at red light */
+    var lines = car.horiz ? vRoads : hRoads;
+    for (var i=0;i<lines.length;i++){
+      var dist = (lines[i] - car.pos) * car.dir;
+      if (dist > 34 && dist < 86 && myLight === "red") target = 0;
+      if (dist > 34 && dist < 60 && myLight === "yellow") target = Math.min(target, 26);
+    }
+    /* keep distance from car ahead */
+    cars.forEach(function(other){
+      if (other === car || other.horiz !== car.horiz || other.dir !== car.dir || other.line !== car.line) return;
+      var gap = (other.pos - car.pos) * car.dir;
+      if (gap > 0 && gap < 62) target = Math.min(target, other.speed * (gap < 44 ? 0.4 : 0.85));
+    });
+    car.speed += clamp(target - car.speed, -260*dt, 150*dt);
+    var prev = car.pos;
+    car.pos += car.dir * car.speed * dt;
+    /* turning at intersections */
+    if (car.turnCooldown <= 0 && car.speed > 18){
+      var crossLines = car.horiz ? vRoads : hRoads;
+      for (var k=0;k<crossLines.length;k++){
+        var c = crossLines[k];
+        if ((prev - c) * car.dir < 0 && (car.pos - c) * car.dir >= 0 && Math.random() < 0.38){
+          var newDir = Math.random() < 0.5 ? 1 : -1;
+          car.horiz = !car.horiz;
+          car.line = c;
+          car.pos = car.horiz ? car.x : car.y;
+          car.dir = newDir;
+          car.turnCooldown = 1.2;
+          break;
+        }
+      }
+    }
+    /* wrap around edges */
+    var limit = car.horiz ? W : H;
+    if (car.pos > limit + 46) car.pos = -46;
+    if (car.pos < -46) car.pos = limit + 46;
+    var tx = car.horiz ? car.pos : car.line + (car.dir > 0 ? -14 : 14);
+    var ty = car.horiz ? car.line + (car.dir > 0 ? 14 : -14) : car.pos;
+    car.x += (tx - car.x) * Math.min(1, dt*7);
+    car.y += (ty - car.y) * Math.min(1, dt*7);
+    car.targetAngle = car.horiz ? (car.dir > 0 ? 0 : Math.PI) : (car.dir > 0 ? Math.PI/2 : -Math.PI/2);
+    var da = car.targetAngle - car.angle;
+    while (da > Math.PI) da -= Math.PI*2;
+    while (da < -Math.PI) da += Math.PI*2;
+    car.angle += da * Math.min(1, dt*6);
+  });
+}
+function drawPerson(p){
+  var s = p.scale;
+  var swing = Math.sin(p.phase) * (p.runner ? 8 : 5.5);
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  if ((p.horiz && p.dir < 0) || (!p.horiz && p.dir < 0)) ctx.scale(-1, 1);
+  if (!p.horiz) ctx.rotate(p.dir > 0 ? 0.12 : -0.12);
+  var bob = Math.abs(Math.sin(p.phase)) * (p.runner ? 2.6 : 1.4);
+  ctx.fillStyle = "rgba(0,0,0,.22)";
+  ctx.beginPath(); ctx.ellipse(0, 2, 8*s, 3.2*s, 0, 0, Math.PI*2); ctx.fill();
+  ctx.translate(0, -bob);
+  ctx.lineCap = "round";
+  /* legs */
+  ctx.strokeStyle = p.pants; ctx.lineWidth = 4.2*s;
+  ctx.beginPath(); ctx.moveTo(0, -10*s); ctx.lineTo(swing*s, 0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -10*s); ctx.lineTo(-swing*s, 0); ctx.stroke();
+  /* shoes */
+  ctx.fillStyle = "#fff";
+  circle(swing*s, 0, 2.4*s); ctx.fill();
+  circle(-swing*s, 0, 2.4*s); ctx.fill();
+  /* arms */
+  ctx.strokeStyle = p.shirt; ctx.lineWidth = 3.8*s;
+  ctx.beginPath(); ctx.moveTo(0, -19*s); ctx.lineTo(-swing*.85*s, -11*s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -19*s); ctx.lineTo(swing*.85*s, -11*s); ctx.stroke();
+  /* body */
+  ctx.strokeStyle = p.shirt; ctx.lineWidth = 7.5*s;
+  ctx.beginPath(); ctx.moveTo(0, -21*s); ctx.lineTo(p.runner ? 2.5*s : 0, -10*s); ctx.stroke();
+  /* head + hair */
+  ctx.fillStyle = p.skin; circle(p.runner ? 3*s : 0, -27*s, 5.6*s); ctx.fill();
+  ctx.fillStyle = "#2b2118";
+  ctx.beginPath(); ctx.arc(p.runner ? 3*s : 0, -28.5*s, 5.6*s, Math.PI*1.02, Math.PI*2.02); ctx.fill();
+  ctx.restore();
+}
+function updatePeople(dt){
+  people.forEach(function(p){
+    p.turnCooldown -= dt;
+    var prev = p.pos;
+    p.pos += p.dir * p.speed * dt;
+    p.phase += dt * (p.runner ? 13 : 8.5);
+    if (p.turnCooldown <= 0){
+      var cross = p.horiz ? vRoads : hRoads;
+      for (var k=0;k<cross.length;k++){
+        var c = cross[k];
+        if ((prev - c) * p.dir < 0 && (p.pos - c) * p.dir >= 0 && Math.random() < 0.42){
+          p.horiz = !p.horiz;
+          p.line = c;
+          p.side = Math.random() < 0.5 ? -36 : 36;
+          p.pos = p.horiz ? p.x : p.y;
+          if (Math.random() < 0.5) p.dir = -p.dir;
+          p.turnCooldown = 1;
+          break;
+        }
+      }
+    }
+    var limit = p.horiz ? W : H;
+    if (p.pos > limit + 24) p.pos = -24;
+    if (p.pos < -24) p.pos = limit + 24;
+    var tx = p.horiz ? p.pos : p.line + p.side;
+    var ty = p.horiz ? p.line + p.side : p.pos;
+    if (!p.x && !p.y){ p.x = tx; p.y = ty; }
+    p.x += (tx - p.x) * Math.min(1, dt*8);
+    p.y += (ty - p.y) * Math.min(1, dt*8);
+  });
+}
+
+/* ============ main draw ============ */
+function easeOutBack(t){
+  var c = 1.70158;
+  return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2);
+}
+function draw(){
+  drawRoads();
+  plots.forEach(function(p, idx){
+    var r = plotRect(idx);
+    if (!p.type){ drawEmpty(r, p); return; }
+    var age = simTime - p.builtAt;
+    var scale = age < 0.65 ? Math.max(0.05, easeOutBack(age/0.65)) : 1;
+    ctx.save();
+    ctx.translate(r.x + r.w/2, r.y + r.h);
+    ctx.scale(scale, scale);
+    ctx.translate(-(r.x + r.w/2), -(r.y + r.h));
+    if (p.type === "school") drawSchool(r, p);
+    else if (p.type === "hospital") drawHospital(r, p);
+    else if (p.type === "park") drawPark(r, p);
+    else if (p.type === "road") drawRoadPlot(r, p);
+    ctx.restore();
+  });
+  /* people under cars? people on sidewalks, draw first */
+  var sorted = people.slice().sort(function(a,b){ return a.y - b.y; });
+  sorted.forEach(drawPerson);
+  cars.forEach(function(car){ drawCarShape(car.x, car.y, car.angle, car.color, car.truck); });
+
+  /* drifting cloud shadows + birds */
+  ctx.fillStyle = night ? "rgba(0,0,0,.10)" : "rgba(30,80,40,.10)";
+  for (var ci=0;ci<3;ci++){
+    var cxp = ((simTime * (14+ci*5) + ci*380) % (W+340)) - 170;
+    var cyp = 90 + ci*230 + Math.sin(simTime*.4+ci)*16;
+    ctx.beginPath(); ctx.ellipse(cxp, cyp, 105, 34, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cxp+62, cyp+12, 72, 26, 0, 0, Math.PI*2); ctx.fill();
+  }
+  if (!night){
+    ctx.strokeStyle = "rgba(23,50,79,.75)"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    for (var bi=0;bi<3;bi++){
+      var bx = ((simTime * 46 + bi*330) % (W+160)) - 80;
+      var by = 52 + bi*38 + Math.sin(simTime*2+bi*2)*7;
+      var flap = Math.sin(simTime*11 + bi*2.4) * 5;
+      ctx.beginPath();
+      ctx.moveTo(bx-10, by-flap); ctx.quadraticCurveTo(bx-3, by+3, bx, by);
+      ctx.quadraticCurveTo(bx+3, by+3, bx+10, by-flap);
+      ctx.stroke();
+    }
+  }
+  /* particles */
+  particles.forEach(function(pt){
+    ctx.save();
+    ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot);
+    ctx.globalAlpha = clamp(1 - pt.life/pt.max, 0, 1);
+    ctx.fillStyle = pt.color;
+    if (pt.rect) ctx.fillRect(-pt.size/2, -pt.size/3, pt.size, pt.size*0.66);
+    else { circle(0, 0, pt.size/2); ctx.fill(); }
+    ctx.restore();
+  });
+  ctx.globalAlpha = 1;
+  /* floaters */
+  floaters.forEach(function(f){
+    ctx.save();
+    ctx.globalAlpha = clamp(1.4 - f.life/1.6, 0, 1);
+    ctx.font = "700 21px Fredoka, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(255,255,255,.92)";
+    ctx.strokeText(f.text, f.x, f.y - f.life*42);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, f.y - f.life*42);
+    ctx.restore();
+  });
+  /* night tint + stars */
+  if (night){
+    ctx.fillStyle = "rgba(8,18,52,.30)";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#ffeeb0";
+    circle(W-58, 52, 24); ctx.fill();
+    ctx.fillStyle = "rgba(8,18,52,.30)";
+    circle(W-46, 44, 21); ctx.fill();
+  }
+}
+
+/* ============ loop ============ */
+var lastTs = null;
+function frame(ts){
+  requestAnimationFrame(frame);
+  if (lastTs === null) lastTs = ts;
+  var dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (!paused){
+    simTime += dt;
+    updateCars(dt);
+    updatePeople(dt);
+    particles = particles.filter(function(pt){
+      pt.life += dt;
+      pt.x += pt.vx*dt; pt.y += pt.vy*dt;
+      pt.vy += 300*dt; pt.vx *= (1 - 1.6*dt); pt.rot += pt.vr*dt;
+      return pt.life < pt.max;
+    });
+    floaters = floaters.filter(function(f){ f.life += dt; return f.life < 1.7; });
+  }
+  draw();
+}
+
+/* ============ controls ============ */
+simTime = 0; night = false; paused = false; soundOn = true;
+$("btnSchool").addEventListener("click", function(){ build("school", this); });
+$("btnHospital").addEventListener("click", function(){ build("hospital", this); });
+$("btnPark").addEventListener("click", function(){ build("park", this); });
+$("btnRoad").addEventListener("click", function(){ build("road", this); });
+$("nextDayBtn").addEventListener("click", nextDay);
+
+var resetArmed = false, resetTimer = null;
+$("resetBtn").addEventListener("click", function(){
+  if (!resetArmed){
+    resetArmed = true;
+    this.classList.add("confirm");
+    this.innerHTML = "Pakka? Phir dabao<small>Sab buildings mit jayengi</small>";
+    clearTimeout(resetTimer);
+    var btn = this;
+    resetTimer = setTimeout(function(){
+      resetArmed = false; btn.classList.remove("confirm");
+      btn.innerHTML = "↺ New City<small>Phir se shuru karo</small>";
+    }, 3200);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetArmed = false;
+  this.classList.remove("confirm");
+  this.innerHTML = "↺ New City<small>Phir se shuru karo</small>";
+  resetCity(true);
+  sndCoin();
+});
+$("nightBtn").addEventListener("click", function(){
+  night = !night;
+  this.textContent = night ? "☀️ Day" : "🌙 Night";
+  toast(night ? "Raat ho gayi 🌙 Lights jal gayin!" : "Subah ho gayi ☀️", "good");
+});
+$("pauseBtn").addEventListener("click", function(){
+  paused = !paused;
+  this.textContent = paused ? "▶ Play" : "⏸ Pause";
+});
+$("soundBtn").addEventListener("click", function(){
+  soundOn = !soundOn;
+  this.textContent = soundOn ? "🔊 Sound" : "🔇 Muted";
+  if (soundOn) sndCoin();
+});
+canvas.addEventListener("pointerdown", function(e){
+  /* tap a car = honk! */
+  var rect = canvas.getBoundingClientRect();
+  var mx = (e.clientX - rect.left) / rect.width * W;
+  var my = (e.clientY - rect.top) / rect.height * H;
+  for (var i=0;i<cars.length;i++){
+    var dx = cars[i].x - mx, dy = cars[i].y - my;
+    if (dx*dx + dy*dy < 42*42){
+      sndHonk();
+      burst(cars[i].x, cars[i].y - 18, ["#ffd93b","#ffffff"], 10);
+      floaters.push({ x:cars[i].x, y:cars[i].y - 30, text:"📯 Peeep!", life:0, color:"#17324f" });
+      return;
+    }
+  }
+});
+
+$("copyCodeBtn").addEventListener("click", function(){
+  var btn = this;
+  var code = document.getElementById("cppCode").textContent;
+  function done(){
+    btn.textContent = "✓ Code Copied!";
+    setTimeout(function(){ btn.textContent = "📋 Copy Code"; }, 2200);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = code;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch(e){ btn.textContent = "Copy nahi hua — code select karo"; }
+    document.body.removeChild(ta);
+  }
+});
+
+resetCity(false);
+requestAnimationFrame(frame);
+setTimeout(function(){ toast("Welcome Mayor! 🏙️ Build button dabao, city banao!", "good"); }, 600);
+})();
+</script>
+</body>
+</html>
